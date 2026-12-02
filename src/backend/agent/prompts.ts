@@ -668,7 +668,7 @@ export function vaultRequestFormSpec(args: VaultRequestArguments): UiBlockSpec |
   });
   return (
     normalizeUiBlockSpec({ type: "form", title: args.title, fields, submit: sourceText("status.agent.vaultSave") }) ??
-    "OpenBot could not show this form. Use a shorter title or shorter values and retry."
+    "Meshpool Bot could not show this form. Use a shorter title or shorter values and retry."
   );
 }
 
@@ -683,13 +683,13 @@ export function vaultPromptResult(
 }
 
 const TAKEOVER_SIGN_IN_MISSING_NEXT =
-  "No sign-in came from the user's own device. Take a fresh snapshot. If the page still asks for a sign-in, tell the user in one short sentence that this site accepts only a sign-in from the OpenBot desktop app on their computer, then call request_takeover with reason sign-in-blocked once more so that they can answer the card there. If this result comes again, do not ask again: tell the user and end your turn.";
+  "No sign-in came from the user's own device. Take a fresh snapshot. If the page still asks for a sign-in, tell the user in one short sentence that this site accepts only a sign-in from the Meshpool Bot desktop app on their computer, then call request_takeover with reason sign-in-blocked once more so that they can answer the card there. If this result comes again, do not ask again: tell the user and end your turn.";
 
 const TAKEOVER_USER_CANCELLED_NEXT =
   "The user selected Cancel. Do not call submit_secret or request_takeover again for this step, and do not try to get the same result another way. Say in your reply that the user cancelled it, and wait for the user before you try again.";
 
 const TAKEOVER_PAGE_RELOADED =
-  "The page did not answer because a script on it kept running, so OpenBot reloaded it before the user took over. Values that were on the page before the reload are gone.";
+  "The page did not answer because a script on it kept running, so Meshpool Bot reloaded it before the user took over. Values that were on the page before the reload are gone.";
 
 function browserTakeoverNotes(
   vault: string | undefined,
@@ -706,7 +706,7 @@ function browserTakeoverNotes(
     ...(secureInputFailed === undefined
       ? {}
       : {
-          secureInput: `OpenBot could not finish entering the value.${secureInputFailed ? ` ${secureInputFailed}` : ""} The page went to the user.`,
+          secureInput: `Meshpool Bot could not finish entering the value.${secureInputFailed ? ` ${secureInputFailed}` : ""} The page went to the user.`,
         }),
   };
 }
@@ -792,7 +792,7 @@ export function browserUserControlResult(): DynamicToolResult {
 }
 
 export function browserTakeoverError(
-  message = "OpenBot could not create a browser takeover request.",
+  message = "Meshpool Bot could not create a browser takeover request.",
 ): DynamicToolResult {
   return {
     success: false,

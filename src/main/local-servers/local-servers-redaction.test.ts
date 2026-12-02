@@ -113,7 +113,7 @@ function servers(
       requestAuthorized: () => Effect.succeed(null),
       downloadAuthorized: () => Effect.succeed(new Uint8Array()),
     },
-    command: { executable: "/Applications/OpenBot.app/Contents/MacOS/OpenBot", args: [] },
+    command: { executable: "/Applications/MeshpoolBot.app/Contents/MacOS/MeshpoolBot", args: [] },
     trash: () => Promise.resolve(),
     log: {
       info: (message) => logger.info(message),

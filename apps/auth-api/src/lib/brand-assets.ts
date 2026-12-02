@@ -1,18 +1,17 @@
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
-import { WORDMARK_PATHS, WORDMARK_WIDTH } from "@openbot/brand/wordmark-shape";
+import { APP_LOGO_MESH_PATH, APP_LOGO_SIZE, APP_LOGO_SOLID } from "@openbot/brand/app-logo-shape";
+import { WORDMARK_WIDTH } from "@openbot/brand/wordmark-shape";
 import { BRAND_ROUTE } from "./brand-page";
 
-export const BRAND_ZIP_FILE = "openbot-brand.zip";
+export const BRAND_ZIP_FILE = "meshpool-bot-brand.zip";
 
-type IconColor = "lilac" | "white" | "black";
+type IconColor = "brand-blue" | "white" | "black";
 type IconShape = "rounded" | "square";
 type Ink = "dark" | "light";
 export type BrandSpace = "tight" | "safe";
 
-const FILL: Record<IconColor, string> = { lilac: "#d6adf2", white: "#ffffff", black: "#040007" };
-const EYE: Record<IconColor, string> = { lilac: "#040007", white: "#040007", black: "#ffffff" };
+const FILL: Record<IconColor, string> = { "brand-blue": "#0046ee", white: "#ffffff", black: "#040007" };
 const INK: Record<Ink, string> = { dark: "#040007", light: "#ffffff" };
-const COLOR_NAME: Record<IconColor, string> = { lilac: "Lilac", white: "White", black: "Black" };
+const COLOR_NAME: Record<IconColor, string> = { "brand-blue": "Blue", white: "White", black: "Black" };
 
 export interface BrandAsset {
   readonly file: string;
@@ -28,20 +27,26 @@ const LOCKUP_BASELINE = 195;
 const CLEAR_SPACE = APP_LOGO_SIZE / 2;
 
 function mark(color: IconColor, shape: IconShape, x: number, y: number): string {
-  const corner = shape === "rounded" ? APP_LOGO_CORNER : 0;
+  const gradientId = `brand-gradient-${color}-${shape}`;
+  const plain = color === "white" || color === "black";
+  const fill = plain ? FILL[color] : `url(#${gradientId})`;
+  const defs = plain
+    ? ""
+    : `<defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="0">` +
+      `<stop offset="0" stop-color="${APP_LOGO_SOLID.blue}"/>` +
+      `<stop offset="1" stop-color="${APP_LOGO_SOLID.light}"/></linearGradient></defs>`;
   return [
     `<g transform="translate(${x} ${y})">`,
-    `<rect width="${APP_LOGO_SIZE}" height="${APP_LOGO_SIZE}" rx="${corner}" fill="${FILL[color]}"/>`,
-    `<g fill="none" stroke="${EYE[color]}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">`,
-    `<polyline points="${APP_LOGO_EYE_POINTS.left}"/><polyline points="${APP_LOGO_EYE_POINTS.right}"/>`,
-    "</g></g>",
+    defs,
+    `<path d="${APP_LOGO_MESH_PATH}" fill="${fill}"/>`,
+    "</g>",
   ].join("");
 }
 
 function wordmark(ink: Ink, x: number, y: number): string {
   return [
     `<g transform="translate(${x} ${y})" fill="${INK[ink]}">`,
-    `<path d="${WORDMARK_PATHS.light}"/><path d="${WORDMARK_PATHS.medium}"/>`,
+    `<text x="0" y="0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="188" font-weight="700" letter-spacing="-6">Meshpool Bot</text>`,
     "</g>",
   ].join("");
 }
@@ -52,7 +57,7 @@ function svgDocument(width: number, height: number, body: string): string {
 
 function iconAsset(color: IconColor, shape: IconShape): BrandAsset {
   return {
-    file: shape === "rounded" ? `openbot-icon-${color}` : `openbot-icon-square-${color}`,
+    file: shape === "rounded" ? `meshpool-bot-icon-${color}` : `meshpool-bot-icon-square-${color}`,
     label: shape === "rounded" ? `${COLOR_NAME[color]} icon` : `${COLOR_NAME[color]} square`,
     svg: svgDocument(APP_LOGO_SIZE, APP_LOGO_SIZE, mark(color, shape, 0, 0)),
     width: APP_LOGO_SIZE,
@@ -66,7 +71,7 @@ function lockupAsset(color: IconColor, ink: Ink, space: BrandSpace): BrandAsset 
   const width = APP_LOGO_SIZE + LOCKUP_GAP + WORDMARK_WIDTH + pad * 2;
   const height = APP_LOGO_SIZE + pad * 2;
   return {
-    file: `openbot-logo-${color}-${ink}${space === "safe" ? "-clear-space" : ""}`,
+    file: `meshpool-bot-logo-${color}-${ink}${space === "safe" ? "-clear-space" : ""}`,
     label: `${COLOR_NAME[color]} icon, ${ink} name`,
     svg: svgDocument(
       width,
@@ -79,7 +84,7 @@ function lockupAsset(color: IconColor, ink: Ink, space: BrandSpace): BrandAsset 
   };
 }
 
-export const BRAND_ICON = iconAsset("lilac", "rounded");
+export const BRAND_ICON = iconAsset("brand-blue", "rounded");
 
 export const BRAND_ICONS: readonly BrandAsset[] = [
   BRAND_ICON,
@@ -88,14 +93,14 @@ export const BRAND_ICONS: readonly BrandAsset[] = [
 ];
 
 export const BRAND_SQUARES: readonly BrandAsset[] = [
-  iconAsset("lilac", "square"),
+  iconAsset("brand-blue", "square"),
   iconAsset("white", "square"),
   iconAsset("black", "square"),
 ];
 
 const LOCKUP_STYLES: readonly (readonly [IconColor, Ink])[] = [
-  ["lilac", "dark"],
-  ["lilac", "light"],
+  ["brand-blue", "dark"],
+  ["brand-blue", "light"],
   ["white", "light"],
   ["black", "dark"],
 ];
@@ -105,7 +110,7 @@ export const BRAND_LOCKUPS: Record<BrandSpace, readonly BrandAsset[]> = {
   safe: LOCKUP_STYLES.map(([color, ink]) => lockupAsset(color, ink, "safe")),
 };
 
-export const BRAND_LOCKUP = lockupAsset("lilac", "dark", "tight");
+export const BRAND_LOCKUP = lockupAsset("brand-blue", "dark", "tight");
 
 export const BRAND_ASSETS: readonly BrandAsset[] = [
   ...BRAND_ICONS,

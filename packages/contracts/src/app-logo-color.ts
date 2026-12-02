@@ -1,7 +1,7 @@
 /**
- * The color the user picks for the OpenBot logo: the Dock or taskbar icon, the Dynamic Island and
+ * The color the user picks for the Meshpool Bot logo: the Dock or taskbar icon, the Dynamic Island and
  * the logos in the app. Only a release build shows it. A dev or preview build keeps its own color,
- * so two OpenBot apps that are open at the same time stay easy to tell apart.
+ * so two Meshpool Bot apps that are open at the same time stay easy to tell apart.
  *
  * The identifiers cross the IPC boundary and are saved as written. Add a color, never rename one:
  * a renamed identifier reads back as the default on the next launch. The order is the Settings
@@ -13,6 +13,7 @@ export const APP_LOGO_COLORS = [
   "gold",
   "green",
   "blue",
+  "mesh",
   "lavender",
   "pink",
   "beige",
@@ -23,13 +24,14 @@ export const APP_LOGO_COLORS = [
 export type AppLogoColor = (typeof APP_LOGO_COLORS)[number];
 
 /** The released brand color, `--openbot-logo-production`. */
-export const DEFAULT_APP_LOGO_COLOR: AppLogoColor = "lavender";
+export const DEFAULT_APP_LOGO_COLOR: AppLogoColor = "mesh";
 
 /**
  * The logo body color of each choice. The main process recolors the app icon with it, and the
  * renderers set `--openbot-logo-production` to it, so the icon and the logos show the same color.
  */
 export const APP_LOGO_COLOR_HEX = {
+  mesh: "#0057e6",
   lavender: "#d6adf2",
   green: "#7cc68a",
   gold: "#dcba70",
@@ -47,6 +49,7 @@ export const DEFAULT_APP_LOGO_EYE_HEX = "#040007";
 
 /** The eye color of each choice. Every choice has a light body, so each one keeps the released eyes. */
 export const APP_LOGO_EYE_HEX = {
+  mesh: DEFAULT_APP_LOGO_EYE_HEX,
   lavender: DEFAULT_APP_LOGO_EYE_HEX,
   green: DEFAULT_APP_LOGO_EYE_HEX,
   gold: DEFAULT_APP_LOGO_EYE_HEX,

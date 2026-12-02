@@ -1,10 +1,10 @@
 {
-  "version": "0.81.3",
+  "version": "0.81.4",
   "highlights": [
-    "Click \"Keep working\" when an agent stops before the end of a request.",
-    "Let agents finish long requests: they keep going while each turn makes progress.",
-    "Keep using a Claude Code chat when Claude Code loses its saved session.",
-    "See your server list, profile and credits update on your other devices in about 1 second.",
-    "Use OpenBot on Windows with fewer freezes when agents start and stop."
+    "Meet Meshpool Bot: the app has the Meshpool name and logo, in the app, the web client, the mobile apps and the notifications.",
+    "Use a full Terminal in the side panel of an agent, and keep it running when you close the pane.",
+    "Drag the side panel tabs to reorder them, or move them between groups.",
+    "Show a short wave when you answer a payment, an app sign-in or a credits request in the chat.",
+    "Use the app in Thai, on the desktop and on the public website."
   ]
 }

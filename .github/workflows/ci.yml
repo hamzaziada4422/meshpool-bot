@@ -74,7 +74,7 @@ jobs:
           fi
           # Markdown that no build or test reads changes no lane. Not every Markdown file: the API
           # bundles CHANGELOG.md, and the renderer bundles Markdown from `resources/`.
-          docs='^((docs|plans|changelog\.d)/.+\.md|(.+/)?AGENTS\.md|(ANALYTICS|CODE_OF_CONDUCT|CONTRIBUTING|PRIVACY|README|SECURITY|SUPPORT)\.md)$'
+          docs='^((docs|plans|changelog\.d)/.+\.md|(.+/)?AGENTS\.md|(ANALYTICS|PRIVACY|README|SUPPORT)\.md)$'
           all="$changed"
           changed="$(grep -Ev "$docs" <<<"$changed" || true)"
           shared='^(package\.json|bun\.lock|bunfig\.toml|\.nvmrc|biome\.json|tsconfig[^/]*\.json|\.github/|packages/|patches/|tools/|vendor/)'
@@ -1161,7 +1161,7 @@ jobs:
         if: ${{ (!cancelled()) && (matrix.shard == 2 || matrix.shard == 0) }}
         run: bun run test:opencode-go-usage
 
-      - name: Run the Pi sign-in outside OpenBot E2E test
+      - name: Run the Pi sign-in outside Meshpool Bot E2E test
         if: ${{ (!cancelled()) && (matrix.shard == 3 || matrix.shard == 0) }}
         run: bun run test:pi-sign-in-watch
 

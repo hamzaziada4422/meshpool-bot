@@ -1753,7 +1753,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         limit: 3,
         used: hostedSites.filter((site) => site.status === "active").length,
       }),
-      chooseDirectory: async () => "/mock/OpenBot/Sites/launch-notes",
+      chooseDirectory: async () => "/mock/MeshpoolBot/Sites/launch-notes",
       publish: async (input) => {
         const hostname = `${input.title.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")}.openbot.site`;
         const site: HostedSiteSummary = {

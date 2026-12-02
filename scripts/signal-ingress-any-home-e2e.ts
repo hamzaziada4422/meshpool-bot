@@ -375,10 +375,10 @@ function forwardHeaders(
     .update([FORWARD_SIGNATURE_DOMAIN, time, "POST", path, address, home, bodyHash].join("\n"))
     .digest("base64url");
   return {
-    "OpenBot-Signal-Forward-Time": time,
-    "OpenBot-Signal-Forward-Address": address,
-    "OpenBot-Signal-Forward-Home": home,
-    "OpenBot-Signal-Forward-Signature": signature,
+    "Meshpool Bot-Signal-Forward-Time": time,
+    "Meshpool Bot-Signal-Forward-Address": address,
+    "Meshpool Bot-Signal-Forward-Home": home,
+    "Meshpool Bot-Signal-Forward-Signature": signature,
   };
 }
 
@@ -393,7 +393,7 @@ async function post(home: Home, routeId: string, body: string, headers: Record<s
   await response.arrayBuffer();
   return {
     status: response.status,
-    refusedMarker: response.headers.get("OpenBot-Signal-Forward"),
+    refusedMarker: response.headers.get("Meshpool Bot-Signal-Forward"),
     milliseconds: Date.now() - started,
   };
 }

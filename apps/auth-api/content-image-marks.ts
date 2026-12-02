@@ -1,9 +1,9 @@
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
+import { APP_LOGO_MESH_PATH, APP_LOGO_SIZE, APP_LOGO_SOLID } from "@openbot/brand/app-logo-shape";
 import type { ContentImageMark } from "./content-images";
 import { RIVAL_MARK_SHAPES, type RivalMarkName } from "./src/components/compare/rival-mark-shapes";
 
-export const LOGO_BACKGROUND = "#d6adf2";
-const LOGO_EYE = "#040007";
+export const LOGO_BACKGROUND = APP_LOGO_SOLID.blue;
+const LOGO_MESH_PATH = new Path2D(APP_LOGO_MESH_PATH);
 export const FONT_FAMILY = '"Inter Variable", Inter, system-ui, sans-serif';
 
 export function drawMark(
@@ -17,29 +17,23 @@ export function drawMark(
   else drawRivalMark(context, mark, x, y, size);
 }
 
-export function appLogoEyes(): number[][] {
-  return [APP_LOGO_EYE_POINTS.left, APP_LOGO_EYE_POINTS.right].map((points) => points.split(/\s+/u).map(Number));
+export function drawLogoMesh(context: CanvasRenderingContext2D, size: number, solid?: string): void {
+  if (solid) {
+    context.fillStyle = solid;
+  } else {
+    const gradient = context.createLinearGradient(0, 0, size, 0);
+    gradient.addColorStop(0, APP_LOGO_SOLID.blue);
+    gradient.addColorStop(1, APP_LOGO_SOLID.light);
+    context.fillStyle = gradient;
+  }
+  context.fill(LOGO_MESH_PATH);
 }
 
 function drawOpenBotMark(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
   context.save();
   context.translate(x, y);
   context.scale(size / APP_LOGO_SIZE, size / APP_LOGO_SIZE);
-  roundedRect(context, 0, 0, APP_LOGO_SIZE, APP_LOGO_SIZE, APP_LOGO_CORNER);
-  context.fillStyle = LOGO_BACKGROUND;
-  context.fill();
-  context.clip();
-  context.strokeStyle = LOGO_EYE;
-  context.lineWidth = 9.5;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  for (const values of appLogoEyes()) {
-    context.beginPath();
-    for (let index = 0; index + 1 < values.length; index += 2) {
-      context.lineTo(values[index] ?? 0, values[index + 1] ?? 0);
-    }
-    context.stroke();
-  }
+  drawLogoMesh(context, APP_LOGO_SIZE);
   context.restore();
 }
 

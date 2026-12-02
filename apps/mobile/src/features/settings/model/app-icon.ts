@@ -36,6 +36,7 @@ export const APP_ICON_LABELS = {
   gold: "mobile.settings.appIcon.color.gold",
   green: "mobile.settings.appIcon.color.green",
   blue: "mobile.settings.appIcon.color.blue",
+  mesh: "mobile.settings.appIcon.color.mesh",
   lavender: "mobile.settings.appIcon.color.lavender",
   pink: "mobile.settings.appIcon.color.pink",
   beige: "mobile.settings.appIcon.color.beige",

@@ -13,7 +13,7 @@ let
   pname = "openbot";
   inherit (sources) version;
   system = stdenvNoCC.hostPlatform.system;
-  asset = sources.assets.${system} or (throw "OpenBot has no release for ${system}");
+  asset = sources.assets.${system} or (throw "Meshpool Bot has no release for ${system}");
 
   src = fetchurl {
     url = "https://github.com/nightly-labs/openbot/releases/download/v${version}/${asset.name}";

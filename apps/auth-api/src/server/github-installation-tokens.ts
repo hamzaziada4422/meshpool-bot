@@ -544,7 +544,7 @@ export class GitHubInstallationTokens {
         new GitHubInstallationTokensError(
           503,
           "github_app_unavailable",
-          "The OpenBot GitHub App key is not a PKCS #8 key.",
+          "The Meshpool Bot GitHub App key is not a PKCS #8 key.",
         ),
     });
     const key = this.#key;
@@ -565,7 +565,7 @@ export class GitHubInstallationTokens {
         new GitHubInstallationTokensError(
           503,
           "github_app_unavailable",
-          "The OpenBot GitHub App could not sign a request.",
+          "The Meshpool Bot GitHub App could not sign a request.",
         ),
     });
     this.#appToken = { jwt, expiresAt: expiresAtSeconds * 1000 };
@@ -641,7 +641,7 @@ export class GitHubInstallationTokens {
         : new GitHubInstallationTokensError(
             503,
             "github_app_unavailable",
-            "GitHub refused the OpenBot GitHub App key.",
+            "GitHub refused the Meshpool Bot GitHub App key.",
           );
     }
     if (nullStatuses.includes(response.status)) {

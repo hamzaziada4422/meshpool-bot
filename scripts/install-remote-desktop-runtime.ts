@@ -17,6 +17,14 @@ import {
 } from "./remote-desktop-runtime-release";
 import { download, installValidatedTree, isCurrentInstallation } from "./runtime-install";
 
+function removeTree(path: string): void {
+  try {
+    execFileSync("rm", ["-rf", path]);
+  } catch {
+    rm(path, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
 const githubReleaseSchema = z.object({
   tag_name: z.string(),
   draft: z.boolean(),
@@ -57,7 +65,7 @@ export async function installRemoteDesktopRuntime(
     {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "OpenBot-runtime-installer",
+        "User-Agent": "MeshpoolBot-runtime-installer",
         ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
       },
     },
@@ -91,7 +99,7 @@ export async function installRemoteDesktopRuntime(
     await installRuntimeTree(extractedRuntime, outputRoot, target);
     await verifyRuntimeTree(outputRoot, target, lock);
   } finally {
-    await rm(temporaryRoot, { recursive: true, force: true });
+    removeTree(temporaryRoot);
   }
   logger.info(`Installed the pinned ${target} remote desktop runtime.`);
   return "installed";
@@ -185,7 +193,7 @@ async function installRuntimeTree(source: string, destination: string, target: R
   await installValidatedTree(join(source, platform, architecture), join(destination, platform, architecture));
   for (const name of ["licenses", "sources"]) {
     const destinationPath = join(destination, name);
-    await rm(destinationPath, { recursive: true, force: true });
+    await rm(destinationPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await cp(join(source, name), destinationPath, { recursive: true });
   }
   await mkdir(destination, { recursive: true });

@@ -172,7 +172,7 @@ function legacyWorkspaceRoots(renames: readonly AgentIdRename[]): readonly { fro
   for (const rename of renames) {
     if (rename.workspacePath === null) continue;
     // A Windows profile stores this path with backslashes. Matching only the POSIX form would leave the
-    // root behind and rewrite the leaf alone, giving `OpenBot\Bots\agent-<uuid>` -- a name no reader
+    // root behind and rewrite the leaf alone, giving `MeshpoolBot\Bots\agent-<uuid>` -- a name no reader
     // recognizes, since rebasing a path out of a resumed provider transcript looks for an `Agents` parent.
     for (const separator of ["/", "\\"]) {
       const root = ["OpenBot", "Bots", ""].join(separator);

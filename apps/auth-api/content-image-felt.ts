@@ -1,5 +1,5 @@
-import { APP_LOGO_CORNER, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
-import { appLogoEyes, drawMark, FONT_FAMILY, LOGO_BACKGROUND, roundedRect } from "./content-image-marks";
+import { APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
+import { drawLogoMesh, drawMark, FONT_FAMILY, LOGO_BACKGROUND, roundedRect } from "./content-image-marks";
 import type { ContentImageJob, ContentImageMark } from "./content-images";
 
 const FELT_MAX_LUMA = 0.5;
@@ -8,8 +8,6 @@ const PATCH_RADIUS = 36;
 const STITCH_PITCH = 15;
 const STITCH_LENGTH = 9;
 const STITCH_THREAD = "#2c2b30";
-const EYE_THREAD = "#1d1321";
-const EYE_THREAD_CORE = "#4b3b52";
 
 interface Rect {
   x: number;
@@ -324,7 +322,7 @@ function drawFeltOpenBotMark(
 ): void {
   const unit = job.width / 1200;
   const scale = size / APP_LOGO_SIZE;
-  const logo = { x, y, width: size, height: size, radius: APP_LOGO_CORNER * scale };
+  const logo = { x, y, width: size, height: size, radius: 0.2 * size };
   const random = seededRandom(`${job.slug}:logo:${Math.round(x)}`);
 
   context.save();
@@ -362,64 +360,10 @@ function drawFeltOpenBotMark(
   context.save();
   context.translate(x, y);
   context.scale(scale, scale);
-  for (const values of appLogoEyes()) {
-    for (let index = 0; index + 3 < values.length; index += 4) {
-      drawEyeStrand(
-        context,
-        { x: values[index] ?? 0, y: values[index + 1] ?? 0 },
-        { x: values[index + 2] ?? 0, y: values[index + 3] ?? 0 },
-      );
-    }
-  }
-  context.restore();
-}
-
-function drawEyeStrand(
-  context: CanvasRenderingContext2D,
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-): void {
-  const width = 8.5;
-  const length = Math.hypot(end.x - start.x, end.y - start.y);
-  if (length === 0) return;
-  const ux = (end.x - start.x) / length;
-  const uy = (end.y - start.y) / length;
-  const from = { x: start.x - ux * 2, y: start.y - uy * 2 };
-  const to = { x: end.x + ux * 2, y: end.y + uy * 2 };
-
-  context.save();
-  context.lineCap = "round";
-  context.shadowColor = "rgba(0, 0, 0, 0.8)";
-  context.shadowBlur = 4;
+  context.shadowColor = "rgba(0, 0, 0, 0.5)";
+  context.shadowBlur = 6;
   context.shadowOffsetY = 3;
-  strokeLine(context, from, to, EYE_THREAD, width);
-  context.restore();
-
-  context.save();
-  context.lineCap = "round";
-  strokeLine(
-    context,
-    { x: from.x - uy * 1.2, y: from.y + ux * 1.2 },
-    { x: to.x - uy * 1.2, y: to.y + ux * 1.2 },
-    EYE_THREAD_CORE,
-    width * 0.38,
-  );
-  const slantX = (-uy - ux * 0.7) * width * 0.42;
-  const slantY = (ux - uy * 0.7) * width * 0.42;
-  for (let along = 3; along < length + 1; along += 4.2) {
-    const cx = from.x + ux * along;
-    const cy = from.y + uy * along;
-    const a = { x: cx + slantX, y: cy + slantY };
-    const b = { x: cx - slantX, y: cy - slantY };
-    strokeLine(context, a, b, "rgba(255, 235, 255, 0.22)", 1.4);
-    strokeLine(
-      context,
-      { x: a.x + ux * 1.6, y: a.y + uy * 1.6 },
-      { x: b.x + ux * 1.6, y: b.y + uy * 1.6 },
-      "rgba(0, 0, 0, 0.55)",
-      0.9,
-    );
-  }
+  drawLogoMesh(context, APP_LOGO_SIZE);
   context.restore();
 }
 

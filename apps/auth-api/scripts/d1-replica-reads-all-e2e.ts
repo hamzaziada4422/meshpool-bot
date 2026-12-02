@@ -547,7 +547,11 @@ async function measure() {
     ).toString("base64url");
     return send(path, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "OpenBot-Timestamp": timestamp, "OpenBot-Signature": signature },
+      headers: {
+        "Content-Type": "application/json",
+        "Meshpool Bot-Timestamp": timestamp,
+        "Meshpool Bot-Signature": signature,
+      },
       body: text,
     });
   }

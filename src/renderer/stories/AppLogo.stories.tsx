@@ -2,9 +2,9 @@ import { AppLogo, type AppLogoAnimation } from "@openbot/brand";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 
 const ANIMATIONS: Array<{ animation: AppLogoAnimation; label: string }> = [
-  { animation: "blink", label: "Blink" },
-  { animation: "look-around", label: "Look around" },
-  { animation: "surprised", label: "Surprised" },
+  { animation: "blink", label: "Idle" },
+  { animation: "look-around", label: "Idle tilt" },
+  { animation: "surprised", label: "Idle pop" },
 ];
 
 const meta = {
@@ -22,7 +22,7 @@ const meta = {
     },
     animation: {
       control: "select",
-      options: ["none", "blink", "look-around", "surprised"],
+      options: ["none", "blink", "look-around", "surprised", "pulse"],
     },
     interactive: {
       control: "boolean",
@@ -45,7 +45,7 @@ export const InteractivePlayground: Story = {
       <div class="app-logo-gallery-preview">
         <AppLogo {...args} class="app-logo-gallery-logo" />
       </div>
-      <figcaption>Move the cursor · click to wink</figcaption>
+      <figcaption>Click to pulse</figcaption>
     </figure>
   ),
 };
@@ -71,12 +71,12 @@ export const AllAnimations: Story = {
   ),
 };
 
-export const Blink: Story = {};
+export const Idle: Story = {};
 
-export const LookAround: Story = {
+export const IdleTilt: Story = {
   args: { animation: "look-around" },
 };
 
-export const Surprised: Story = {
+export const IdlePop: Story = {
   args: { animation: "surprised" },
 };

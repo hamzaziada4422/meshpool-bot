@@ -289,7 +289,7 @@ export class LiveVoice {
               {
                 type: "namespace",
                 name: ASK_NAMESPACE,
-                description: "OpenBot, which runs the agent.",
+                description: "Meshpool Bot, which runs the agent.",
                 tools: [
                   {
                     type: "function",

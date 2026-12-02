@@ -21,7 +21,7 @@ const owner = {
   id: "openbot-production-catalog",
   identityKey: "openbot-production-catalog",
   email: "catalog@openbot.run",
-  name: "OpenBot",
+  name: "Meshpool Bot",
   avatarUrl: "https://openbot.run/icon-192x192.png",
 } as const;
 

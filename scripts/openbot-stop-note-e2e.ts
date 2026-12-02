@@ -184,7 +184,7 @@ try {
   const agent = await runCauseEffect(
     agents.createAgent({
       name: "Stop note",
-      description: "Checks the note after OpenBot stops a turn.",
+      description: "Checks the note after Meshpool Bot stops a turn.",
       avatarSeed: "stop-note",
       avatarHue: null,
       provider: "antigravity",
@@ -195,25 +195,25 @@ try {
   await waitFor("the first turn to end", () => idle(agent.id));
 
   await send(agent.id, "LOOP on the failing tool.");
-  await send(agent.id, "/status SLASH command after the OpenBot stop.");
+  await send(agent.id, "/status SLASH command after the Meshpool Bot stop.");
   const slash = await waitFor("the slash command prompt", () => promptFor("SLASH command"));
   report.slashCommand = { firstBlock: slash.texts[0], stopNote: hasStopNote(slash) };
   assert.ok(report.slashCommand.firstBlock?.startsWith("/status"), "A slash command stays the first block.");
   assert.equal(report.slashCommand.stopNote, false, "A slash command does not carry the stop note.");
-  await send(agent.id, "FIRST message after the OpenBot stop.");
-  const afterStop = await waitFor("the prompt after the OpenBot stop", () => promptFor("FIRST message"));
+  await send(agent.id, "FIRST message after the Meshpool Bot stop.");
+  const afterStop = await waitFor("the prompt after the Meshpool Bot stop", () => promptFor("FIRST message"));
   report.afterOpenBotStop = {
     stopNote: hasStopNote(afterStop),
     reason: afterStop.texts.some((text) => text.includes(TOOL_LOOP_REASON)),
     firstBlock: afterStop.texts[0]?.split("\n").slice(0, 2).join(" "),
   };
-  assert.ok(report.afterOpenBotStop.stopNote, "The prompt after an OpenBot stop carries the stop note.");
+  assert.ok(report.afterOpenBotStop.stopNote, "The prompt after a Meshpool Bot stop carries the stop note.");
   assert.ok(report.afterOpenBotStop.reason, "The stop note names the tool loop.");
 
-  await send(agent.id, "SECOND message after the OpenBot stop.");
+  await send(agent.id, "SECOND message after the Meshpool Bot stop.");
   const second = await waitFor("the second prompt", () => promptFor("SECOND message"));
   report.secondPromptStopNote = hasStopNote(second);
-  assert.equal(report.secondPromptStopNote, false, "OpenBot sends the stop note only once.");
+  assert.equal(report.secondPromptStopNote, false, "Meshpool Bot sends the stop note only once.");
 
   await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "HOLD until the user stops it." }));
   await waitFor("the held prompt", () => promptFor("HOLD"));
@@ -226,11 +226,11 @@ try {
   await send(agent.id, "THIRD message after the user stop.");
   const afterUserStop = await waitFor("the prompt after the user stop", () => promptFor("THIRD message"));
   report.afterUserStopNote = hasStopNote(afterUserStop);
-  assert.equal(report.afterUserStopNote, false, "A user stop adds no OpenBot stop note.");
+  assert.equal(report.afterUserStopNote, false, "A user stop adds no Meshpool Bot stop note.");
 
   const conversation = await runCauseEffect(agents.readConversation(agent.id));
   report.noteShownInChat = conversation.messages.some(
-    (message) => message.text.includes(STOP_NOTE_TAG) || message.text.includes("OpenBot stopped a recent turn"),
+    (message) => message.text.includes(STOP_NOTE_TAG) || message.text.includes("Meshpool Bot stopped a recent turn"),
   );
   assert.equal(report.noteShownInChat, false, "The chat does not show the stop note.");
   report.passed = true;

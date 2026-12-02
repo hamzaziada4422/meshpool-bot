@@ -698,8 +698,13 @@ try {
   await shot(page, "6b-approval-card");
   await always.click();
   await shareFixture.waitForFunction(() => document.body.dataset.clicked !== undefined, null, { timeout: 180_000 });
-  const group = await waitFor(host.page, "the page is in the OpenBot group", fixtureGroup, (value) => value !== "null");
-  const inOpenBotGroup = JSON.parse(group).title === "OpenBot";
+  const group = await waitFor(
+    host.page,
+    "the page is in the Meshpool Bot group",
+    fixtureGroup,
+    (value) => value !== "null",
+  );
+  const inOpenBotGroup = JSON.parse(group).title === "Meshpool Bot";
   const site = new URL(xBase).origin;
   const siteStored = JSON.parse(await readStored(sitesKey))?.[site] === "always";
   await waitFor(
@@ -738,8 +743,8 @@ try {
   assert.ok(switchOnByDefault, "The sharing switch is off before any choice was saved.");
   assert.ok(turnedOff, "The sharing switch did not save off.");
   assert.ok(presenceAccepted, "The server did not accept the presence.");
-  assert.ok(ungroupedBeforeUse, "The page joined the OpenBot group before an agent used it.");
-  assert.ok(inOpenBotGroup, "The page that the agent used is not in the OpenBot group.");
+  assert.ok(ungroupedBeforeUse, "The page joined the Meshpool Bot group before an agent used it.");
+  assert.ok(inOpenBotGroup, "The page that the agent used is not in the Meshpool Bot group.");
   assert.ok(siteStored, "Always for this site did not store the site.");
   assert.ok(siteRevoked, "Remove did not forget the site.");
   await shareFixture.close();

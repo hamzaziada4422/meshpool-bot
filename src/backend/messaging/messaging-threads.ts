@@ -258,9 +258,9 @@ function stoppedConnectionText(platform: MessagingPlatform, reason: MessagingSto
   const name = PLATFORM_NAMES[platform];
   const apps = `Marketplace > Apps > ${name}`;
   if (reason.kind === "keys")
-    return `This connection does not run: OpenBot cannot read its saved keys. Tell the user to connect ${name} again in ${apps}.`;
+    return `This connection does not run: Meshpool Bot cannot read its saved keys. Tell the user to connect ${name} again in ${apps}.`;
   if (reason.kind === "access")
-    return `This connection does not run: ${name} no longer accepts OpenBot here, because the app or bot was removed or its access ended. Tell the user to connect it again in ${apps}.`;
+    return `This connection does not run: ${name} no longer accepts Meshpool Bot here, because the app or bot was removed or its access ended. Tell the user to connect it again in ${apps}.`;
   if (reason.kind === "moved" && reason.relinkedAs)
     return `This Telegram group became a supergroup and got a new id, so this link does not run. The group is linked again as connection ${reason.relinkedAs}: use that connection.`;
   if (reason.kind === "moved")

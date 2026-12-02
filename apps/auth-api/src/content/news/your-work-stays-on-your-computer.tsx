@@ -4,9 +4,9 @@ export function YourWorkStaysOnYourComputer() {
   return (
     <>
       <p>
-        OpenBot keeps your workspaces, conversations, attachments, browser data and team data on the computer that runs
-        it. They go into a SQLite database in your own home directory. There is no copy on our side, because there is no
-        place on our side to put one.
+        Meshpool Bot keeps your workspaces, conversations, attachments, browser data and team data on the computer that
+        runs it. They go into a SQLite database in your own home directory. There is no copy on our side, because there
+        is no place on our side to put one.
       </p>
 
       <h2>What that rules out</h2>
@@ -26,8 +26,8 @@ export function YourWorkStaysOnYourComputer() {
         load from the internet. Plugins can still make requests.
       </p>
       <p>
-        The honest version of the promise is narrower than the slogan: OpenBot adds no hop of its own. We wrote down
-        exactly which data leaves your machine and why in the{" "}
+        The honest version of the promise is narrower than the slogan: Meshpool Bot adds no hop of its own. We wrote
+        down exactly which data leaves your machine and why in the{" "}
         <a href={OPENBOT_LINKS.privacy} target="_blank" rel={EXTERNAL_LINK_REL}>
           privacy notes
         </a>

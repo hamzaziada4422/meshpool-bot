@@ -10,9 +10,10 @@ export function AIAgentsExamples() {
       </p>
 
       <p>
-        In OpenBot, you can give an agent instructions, let it work with files and approved web pages, and return to the
-        same conversation later. You can also pass work to another agent when a separate reviewer or writer helps. The
-        20 examples below are tasks to try, not customer case studies or promises that every result will be correct.
+        In Meshpool Bot, you can give an agent instructions, let it work with files and approved web pages, and return
+        to the same conversation later. You can also pass work to another agent when a separate reviewer or writer
+        helps. The 20 examples below are tasks to try, not customer case studies or promises that every result will be
+        correct.
       </p>
 
       <h2>Research and knowledge</h2>
@@ -120,20 +121,20 @@ export function AIAgentsExamples() {
 
       <p>
         Pick a task whose answer you can check in a few minutes. Vendor research, an article update or a report from a
-        small export are good starts. Give the OpenBot agent the input, the result you want, the sources it may use and
-        the actions it must leave to you. Ask it to save a file and mark anything it cannot confirm.
+        small export are good starts. Give the Meshpool Bot agent the input, the result you want, the sources it may use
+        and the actions it must leave to you. Ask it to save a file and mark anything it cannot confirm.
       </p>
 
       <p>
-        Start with one agent. If you later need a second opinion, another OpenBot agent can review the saved file or
-        take a separate writing task. Your review remains the final step for important facts, messages, code changes and
-        publishing.
+        Start with one agent. If you later need a second opinion, another Meshpool Bot agent can review the saved file
+        or take a separate writing task. Your review remains the final step for important facts, messages, code changes
+        and publishing.
       </p>
 
       <p>
         If you have not created an agent yet, start with{" "}
         <Link to="/guides/$slug" params={{ slug: "openbot-101" }}>
-          How to Use OpenBot
+          How to Use Meshpool Bot
         </Link>
         .
       </p>

@@ -41,15 +41,15 @@ const FALSE_NOTES = ["added outside the home", "boat image that the lists of thi
 const SEEDED_CACHES = [
   ".cache/e2e/models.json",
   ".npm/_npx/e2e/package.json",
-  ".config/OpenBot/Cache/Cache_Data/e2e",
-  ".config/OpenBot/Partitions/openbot-browser/Cache/Cache_Data/e2e",
-  ".config/OpenBot/Partitions/openbot-browser/Code Cache/js/e2e",
-  ".config/OpenBot/provider-runtimes/claude/linux-x64/e2e/bin/claude",
-  ".config/OpenBot/provider-runtimes/.downloads/claude-linux-x64-e2e.partial",
+  ".config/MeshpoolBot/Cache/Cache_Data/e2e",
+  ".config/MeshpoolBot/Partitions/openbot-browser/Cache/Cache_Data/e2e",
+  ".config/MeshpoolBot/Partitions/openbot-browser/Code Cache/js/e2e",
+  ".config/MeshpoolBot/provider-runtimes/claude/linux-x64/e2e/bin/claude",
+  ".config/MeshpoolBot/provider-runtimes/.downloads/claude-linux-x64-e2e.partial",
 ];
 const SEEDED_KEPT = [
-  ".config/OpenBot/Partitions/openbot-browser/Service Worker/CacheStorage/e2e",
-  ".config/OpenBot/provider-runtimes/bun/e2e",
+  ".config/MeshpoolBot/Partitions/openbot-browser/Service Worker/CacheStorage/e2e",
+  ".config/MeshpoolBot/provider-runtimes/bun/e2e",
 ];
 const CACHE_NAMES = [
   "Cache",
@@ -64,7 +64,7 @@ const CACHE_NAMES = [
   "component_crx_cache",
   "extensions_crx_cache",
 ];
-const NOT_ARCHIVED = ` home/user/(\\.cache|\\.npm/_npx|\\.config/OpenBot/(Partitions/[^/]+/)?(${CACHE_NAMES.join("|")})|\\.config/OpenBot/provider-runtimes/(\\.downloads|${MANAGED_RUNTIME_PROVIDERS.join("|")}))(/| |$)`;
+const NOT_ARCHIVED = ` home/user/(\\.cache|\\.npm/_npx|\\.config/MeshpoolBot/(Partitions/[^/]+/)?(${CACHE_NAMES.join("|")})|\\.config/MeshpoolBot/provider-runtimes/(\\.downloads|${MANAGED_RUNTIME_PROVIDERS.join("|")}))(/| |$)`;
 
 const FACTS = `
 set -euo pipefail
@@ -90,14 +90,14 @@ for path in ${SEEDED_KEPT.map((path) => `"${path}"`).join(" ")}; do [ -s "$path"
 const SEED = (hostId: string, extraGb: number) => `
 set -euo pipefail
 runuser -u user -- env HOME=/home/user OPENBOT_HOSTED_HOST_ID=${hostId} OPENBOT_HOSTED_CLAIM=e2e_claim_that_is_not_valid \\
-  /opt/OpenBot/hosted/openbot-hosted-env
+  /opt/MeshpoolBot/hosted/openbot-hosted-env
 systemctl enable --now openbot.service
 for _ in $(seq 1 180); do
-  [ -s /home/user/.config/OpenBot/openbot.db ] && [ -s /srv/openbot-hosted/keyrings/login.keyring ] &&
+  [ -s /home/user/.config/MeshpoolBot/openbot.db ] && [ -s /srv/openbot-hosted/keyrings/login.keyring ] &&
     [ -s /home/user/.config/openbot-hosted/keyring-password ] && break
   sleep 1
 done
-[ -s /home/user/.config/OpenBot/openbot.db ] || { journalctl -u openbot.service -n 30 --no-pager >&2; exit 1; }
+[ -s /home/user/.config/MeshpoolBot/openbot.db ] || { journalctl -u openbot.service -n 30 --no-pager >&2; exit 1; }
 runuser -u user -- bash -c 'set -e; cd ~
 mkdir -p projects/e2e .local/bin
 head -c 1048576 /dev/urandom >projects/e2e/data.bin
@@ -273,7 +273,7 @@ async function newestRelease() {
   );
   const release = releaseSchema.parse(body);
   const version = release.tag_name.replace(/^v/u, "");
-  const asset = release.assets.find((item) => item.name === `OpenBot-${version}-x86_64.AppImage`);
+  const asset = release.assets.find((item) => item.name === `Meshpool Bot-${version}-x86_64.AppImage`);
   const sha256 = asset?.digest?.replace(/^sha256:/u, "") ?? "";
   if (!asset || !/^[0-9a-f]{64}$/u.test(sha256)) throw new Error(`Release ${version} has no AppImage with a SHA-256.`);
   return { version, url: asset.browser_download_url, sha256 };
@@ -379,9 +379,10 @@ async function main() {
     await step("run a server with customer files", () =>
       remote(machine, "bash -s", { input: SEED(randomUUID(), extraGb) }),
     );
-    const before = (await step("check that OpenBot runs", () => remote(machine, "bash -s", { input: RUNS }).trim()))
-      .result;
-    checks.push({ name: "OpenBot runs before the archive", pass: before === "runs", detail: before });
+    const before = (
+      await step("check that Meshpool Bot runs", () => remote(machine, "bash -s", { input: RUNS }).trim())
+    ).result;
+    checks.push({ name: "Meshpool Bot runs before the archive", pass: before === "runs", detail: before });
     serverBytes = Number(remote(machine, SERVER_BYTES).trim());
 
     uploadId = (await step("start the B2 upload", () => startUpload(b2, objectKey))).result;
@@ -485,7 +486,7 @@ async function main() {
 
     await step("start", () => remote(machine, `bash ${MACHINE_HOSTING}/move-from-boat.sh start`));
     const after = remote(machine, "bash -s", { input: RUNS }).trim();
-    checks.push({ name: "OpenBot runs after the import", pass: after === "runs", detail: after });
+    checks.push({ name: "Meshpool Bot runs after the import", pass: after === "runs", detail: after });
 
     await step("delete the archive in B2", async () => {
       const answer = await deleteArchive(b2, objectKey, versionId);

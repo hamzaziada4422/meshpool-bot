@@ -104,8 +104,8 @@ async function main(): Promise<void> {
       boat,
       builderId,
       [
-        "test -x /opt/OpenBot/app/openbot",
-        `test "$(sed -n 's/^X-AppImage-Version=//p' /opt/OpenBot/app/*.desktop)" = ${shellQuote(options.version)}`,
+        "test -x /opt/MeshpoolBot/app/openbot",
+        `test "$(sed -n 's/^X-AppImage-Version=//p' /opt/MeshpoolBot/app/*.desktop)" = ${shellQuote(options.version)}`,
         "systemctl is-enabled --quiet openbot.service",
         "! systemctl is-active --quiet openbot.service",
         "systemctl is-enabled --quiet openbot-update.timer",

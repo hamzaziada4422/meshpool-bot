@@ -831,9 +831,9 @@ export class TeamWebRtcHostPeer {
           headers: {
             Authorization: `Bearer ${this.#localSessionToken}`,
             "Content-Type": uploaded?.mimeType ?? input.contentType ?? "application/json",
-            "OpenBot-Protocol-Version": String(protocol),
-            "OpenBot-App-Version": this.#appVersion,
-            "OpenBot-Capabilities": forwarded.capabilities.join(","),
+            "Meshpool Bot-Protocol-Version": String(protocol),
+            "Meshpool Bot-App-Version": this.#appVersion,
+            "Meshpool Bot-Capabilities": forwarded.capabilities.join(","),
             ...(forwarded.absent.length ? { [TEAM_ABSENT_CAPABILITIES_HEADER]: forwarded.absent.join(",") } : {}),
             ...(this.#localSessionId ? { "X-OpenBot-WebRTC-Session": this.#localSessionId } : {}),
             [TEAM_CLIENT_KIND_HEADER]: readTeamClientKind(input.client),

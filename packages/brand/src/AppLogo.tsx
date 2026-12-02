@@ -1,7 +1,13 @@
-import { createEffect, createSignal, flush, onCleanup } from "solid-js";
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "./app-logo-shape";
+import { createSignal, onCleanup } from "solid-js";
+import {
+  APP_LOGO_GRADIENT,
+  APP_LOGO_GRADIENT_DEV,
+  APP_LOGO_GRADIENT_PREVIEW,
+  APP_LOGO_MESH_PATH,
+  APP_LOGO_SIZE,
+} from "./app-logo-shape";
 
-export type AppLogoAnimation = "none" | "blink" | "look-around" | "surprised";
+export type AppLogoAnimation = "none" | "blink" | "look-around" | "surprised" | "pulse";
 export type AppLogoVariant = "production" | "dev" | "preview";
 
 export interface AppLogoProps {
@@ -12,67 +18,32 @@ export interface AppLogoProps {
   class?: string;
 }
 
-const EYE_RANGE = { x: 2.4, y: 1.8 };
-const AREA_EYE_RANGE = { x: 9, y: 7 };
-const BLINK_PERIOD = 4_800;
-const BLINK_DURATION = 192;
-const FIRST_BLINK_DELAY = 2_112;
+const IDLE_PERIOD = 6_000;
+const FIRST_IDLE_DELAY = 2_112;
 
 export function AppLogo(props: AppLogoProps) {
+  const [idle, setIdle] = createSignal(false);
   const [clickReaction, setClickReaction] = createSignal(false);
   const [easterEgg, setEasterEgg] = createSignal(false);
-  const [blinking, setBlinking] = createSignal(false);
-  const className = () => ["app-logo", props.class].filter(Boolean).join(" ");
   const animation = () => props.animation ?? "none";
   let clickReactionTimer: number | undefined;
   let easterEggTimer: number | undefined;
+  let idleTimer: number | undefined;
   let logoElement: SVGSVGElement | undefined;
+  const gradientId = `app-logo-gradient-${Math.random().toString(36).slice(2)}`;
   let rapidClicks: number[] = [];
 
   function shouldReduceMotion(): boolean {
     return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   }
 
-  function setEyePosition(x: number, y: number): void {
-    const range = props.pointerArea ? AREA_EYE_RANGE : EYE_RANGE;
-    logoElement?.style.setProperty("--app-logo-eye-x", `${x * range.x}%`);
-    logoElement?.style.setProperty("--app-logo-eye-y", `${y * range.y}%`);
-  }
-
-  function resetEyePosition(): void {
-    setEyePosition(0, 0);
-  }
-
-  function lookAt(event: PointerEvent, area: Element): void {
-    if (!props.interactive || shouldReduceMotion()) return;
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    const logo = logoElement?.getBoundingClientRect();
-    if (!logo) return;
-    const bounds = area.getBoundingClientRect();
-    const centerX = logo.left + logo.width / 2;
-    const centerY = logo.top + logo.height / 2;
-    const reachX = Math.max(centerX - bounds.left, bounds.right - centerX);
-    const reachY = Math.max(centerY - bounds.top, bounds.bottom - centerY);
-    const x = Math.max(-1, Math.min(1, (event.clientX - centerX) / reachX));
-    const y = Math.max(-1, Math.min(1, (event.clientY - centerY) / reachY));
-    setEyePosition(x, y);
-  }
-
-  function handlePointerMove(event: PointerEvent): void {
-    if (!props.pointerArea && logoElement) lookAt(event, logoElement);
-  }
-
-  function handlePointerLeave(): void {
-    if (!props.pointerArea) resetEyePosition();
-  }
-
   function triggerClickReaction(): void {
     if (!props.interactive || shouldReduceMotion()) return;
     window.clearTimeout(clickReactionTimer);
-    flush(() => setClickReaction(false));
+    setClickReaction(false);
     void logoElement?.getBoundingClientRect();
-    flush(() => setClickReaction(true));
-    clickReactionTimer = window.setTimeout(() => setClickReaction(false), 360);
+    setClickReaction(true);
+    clickReactionTimer = window.setTimeout(() => setClickReaction(false), 520);
   }
 
   function registerRapidClick(): void {
@@ -83,9 +54,9 @@ export function AppLogo(props: AppLogoProps) {
 
     rapidClicks = [];
     window.clearTimeout(easterEggTimer);
-    flush(() => setEasterEgg(false));
+    setEasterEgg(false);
     void logoElement?.getBoundingClientRect();
-    flush(() => setEasterEgg(true));
+    setEasterEgg(true);
     easterEggTimer = window.setTimeout(() => setEasterEgg(false), 1200);
   }
 
@@ -100,88 +71,56 @@ export function AppLogo(props: AppLogoProps) {
     triggerClickReaction();
   }
 
-  createEffect(
-    () => props.pointerArea,
-    (area) => {
-      if (!area) return;
-      const handleAreaPointerMove = (event: PointerEvent) => lookAt(event, area);
-      const handleAreaClick = (event: MouseEvent) => {
-        if (event.target instanceof Node && logoElement?.contains(event.target)) return;
-        handleClick();
-      };
-      area.addEventListener("pointermove", handleAreaPointerMove);
-      area.addEventListener("pointerleave", resetEyePosition);
-      area.addEventListener("click", handleAreaClick);
-      return () => {
-        area.removeEventListener("pointermove", handleAreaPointerMove);
-        area.removeEventListener("pointerleave", resetEyePosition);
-        area.removeEventListener("click", handleAreaClick);
-      };
-    },
-  );
-
-  createEffect(
-    () => animation() === "blink",
-    (blinks) => {
-      if (!blinks) return;
-      let blinkEndTimer: number | undefined;
-      let blinkInterval: number | undefined;
-      const blink = () => {
-        if (shouldReduceMotion()) return;
-        setBlinking(true);
-        blinkEndTimer = window.setTimeout(() => setBlinking(false), BLINK_DURATION);
-      };
-      const firstBlinkTimer = window.setTimeout(() => {
-        blink();
-        blinkInterval = window.setInterval(blink, BLINK_PERIOD);
-      }, FIRST_BLINK_DELAY);
-      return () => {
-        window.clearTimeout(firstBlinkTimer);
-        window.clearInterval(blinkInterval);
-        window.clearTimeout(blinkEndTimer);
-        setBlinking(false);
-      };
-    },
-  );
+  if (animation() !== "none" && !shouldReduceMotion()) {
+    idleTimer = window.setTimeout(() => {
+      setIdle(true);
+      idleTimer = window.setInterval(() => {
+        setIdle(false);
+        void logoElement?.getBoundingClientRect();
+        setIdle(true);
+      }, IDLE_PERIOD);
+    }, FIRST_IDLE_DELAY);
+  }
 
   onCleanup(() => {
     globalThis.clearTimeout(clickReactionTimer);
     globalThis.clearTimeout(easterEggTimer);
+    globalThis.clearTimeout(idleTimer);
+    globalThis.clearInterval(idleTimer);
   });
+
+  const gradient = () =>
+    props.variant === "dev"
+      ? APP_LOGO_GRADIENT_DEV
+      : props.variant === "preview"
+        ? APP_LOGO_GRADIENT_PREVIEW
+        : APP_LOGO_GRADIENT;
 
   return (
     <svg
       ref={(element) => (logoElement = element)}
-      class={className()}
+      class={`app-logo ${props.class ?? ""}`.trim()}
       data-animation={animation()}
-      data-blink={blinking() ? "" : undefined}
-      data-click-reaction={clickReaction() ? "wink" : undefined}
+      data-idle={idle() ? "" : undefined}
+      data-click-reaction={clickReaction() ? "pulse" : undefined}
       data-easter-egg={easterEgg() ? "party" : undefined}
       data-interactive={props.interactive ? "true" : undefined}
       data-variant={props.variant}
       viewBox={`0 0 ${APP_LOGO_SIZE} ${APP_LOGO_SIZE}`}
       aria-hidden={props.interactive ? undefined : "true"}
-      aria-label={props.interactive ? "Animate OpenBot logo" : undefined}
+      aria-label={props.interactive ? "Animate Meshpool Bot logo" : undefined}
       role={props.interactive ? "button" : undefined}
       tabindex={props.interactive ? 0 : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={handlePointerMove}
     >
-      <rect
-        class="app-logo-background"
-        width={APP_LOGO_SIZE}
-        height={APP_LOGO_SIZE}
-        rx={APP_LOGO_CORNER}
-        ry={APP_LOGO_CORNER}
-      />
-      <g class="app-logo-eye-motion">
-        <polyline class="app-logo-eye app-logo-eye-left" points={APP_LOGO_EYE_POINTS.left} />
-      </g>
-      <g class="app-logo-eye-motion">
-        <polyline class="app-logo-eye app-logo-eye-right" points={APP_LOGO_EYE_POINTS.right} />
-      </g>
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color={gradient().from} />
+          <stop offset="1" stop-color={gradient().to} />
+        </linearGradient>
+      </defs>
+      <path class="app-logo-mesh" d={APP_LOGO_MESH_PATH} fill={`url(#${gradientId})`} />
     </svg>
   );
 }

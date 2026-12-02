@@ -50,7 +50,7 @@ write_files:
   - path: /etc/systemd/system/openbot-ci-runner.service
     content: |
       [Unit]
-      Description=OpenBot CI ephemeral runner
+      Description=Meshpool Bot CI ephemeral runner
       Requires=dev-vdb.device
       After=dev-vdb.device
       [Service]

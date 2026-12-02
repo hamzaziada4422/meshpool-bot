@@ -6,6 +6,7 @@ import { For } from "solid-js";
 import { useText } from "../../text";
 
 const COLOR_LABEL_KEYS = {
+  mesh: "settings.logoColor.mesh",
   lavender: "settings.logoColor.lavender",
   green: "settings.logoColor.green",
   gold: "settings.logoColor.gold",

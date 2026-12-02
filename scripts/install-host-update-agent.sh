@@ -10,7 +10,7 @@ shift
 HELPER=$1
 shift
 ASSETS=$(cd "$(dirname "$0")/../build/macos/host-updates" && pwd)
-ROOT='/Library/Application Support/OpenBot/HostManager'
+ROOT='/Library/Application Support/MeshpoolBot/HostManager'
 
 check_dir() {
   [ ! -L "$1" ] && [ -d "$1" ] && [ "$(stat -f %u "$1")" = 0 ] || exit 1
@@ -69,4 +69,4 @@ for tenant in "$@"; do
     echo "LaunchAgent for $tenant will load at the next GUI login."
   fi
 done
-ls -ld /Applications/OpenBot.app "$ROOT"
+ls -ld /Applications/MeshpoolBot.app "$ROOT"

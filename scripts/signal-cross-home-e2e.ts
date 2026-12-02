@@ -613,8 +613,8 @@ async function postAuthEvent(home: Home, event: SessionEndedEvent) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "OpenBot-Timestamp": timestamp,
-      "OpenBot-Signature": hmac(AUTH_WEBHOOK_SECRET, `${timestamp}.${body}`),
+      "Meshpool Bot-Timestamp": timestamp,
+      "Meshpool Bot-Signature": hmac(AUTH_WEBHOOK_SECRET, `${timestamp}.${body}`),
     },
     body,
   });

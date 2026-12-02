@@ -168,7 +168,7 @@ try {
 
   const once = await restartGrok(agent.workspacePath, Number.MAX_SAFE_INTEGER, { markLists: true });
   const startMark = await waitFor("the first list of the start", async () => listMark());
-  await waitFor("OpenBot to read the list again", async () => {
+  await waitFor("Meshpool Bot to read the list again", async () => {
     const mark = listMark();
     return mark !== undefined && mark !== startMark;
   });

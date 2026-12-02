@@ -227,7 +227,7 @@ try {
   for (const [index, scenario] of SCENARIOS.entries()) {
     const result = await run(scenario, index + 1);
     report.scenarios.push(result);
-    assert.equal(result.permissionsAccepted, 2, `${scenario.name}: OpenBot accepts both writes.`);
+    assert.equal(result.permissionsAccepted, 2, `${scenario.name}: Meshpool Bot accepts both writes.`);
     assert.equal(
       result.approvalCards,
       scenario.approvals === "ask-first" ? 2 : 0,

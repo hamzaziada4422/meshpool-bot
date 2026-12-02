@@ -248,7 +248,7 @@ async function runClaude() {
     await runCauseEffect(
       client.request(
         "initialize",
-        { clientInfo: { name: "openbot_symlink_e2e", title: "OpenBot Symlink E2E", version: "0.1.0" } },
+        { clientInfo: { name: "openbot_symlink_e2e", title: "Meshpool Bot Symlink E2E", version: "0.1.0" } },
         decodeRecordResponse,
       ),
     );

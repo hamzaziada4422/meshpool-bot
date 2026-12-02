@@ -400,7 +400,7 @@ export const StorageThisComputer: Story = {
     footer: (
       <SidebarStorageCard
         level="low"
-        serverName="OpenBot"
+        serverName="Meshpool Bot"
         freeBytes={5_100_000_000}
         totalBytes={245_000_000_000}
         thisComputer
@@ -757,7 +757,7 @@ export const Compact: Story = {
 };
 
 export const LongServerName: Story = {
-  args: { serverName: "Synthetify production workspace with a long name" },
+  args: { serverName: "Meshpool production workspace with a long name" },
   decorators: [(Story) => <div style={{ width: "240px", height: "100vh" }}>{Story()}</div>],
 };
 

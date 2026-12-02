@@ -670,7 +670,7 @@ export class FakeAgentApi {
       created_at: execution.createdAt,
       updated_at: execution.updatedAt,
       dispatch_committed_at: execution.createdAt,
-      grant: { id: execution.grantId, label: "OpenBot" },
+      grant: { id: execution.grantId, label: "Meshpool Bot" },
       type: execution.type,
       details: {
         action: execution.type,

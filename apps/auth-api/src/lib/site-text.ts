@@ -126,7 +126,6 @@ export function siteText(t: AppTranslate) {
         status,
         selfHosted: t("sitePage.site.footer.selfHosted"),
         architecture: t("sitePage.site.footer.architecture"),
-        contributing: t("sitePage.site.footer.contributing"),
         localModels: t("sitePage.site.footer.localModels"),
         allProviders: t("sitePage.site.footer.allProviders"),
         bestApps: t("sitePage.site.footer.bestApps"),

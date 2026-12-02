@@ -152,7 +152,7 @@ function drawByline(context: CanvasRenderingContext2D, x: number, y: number, mar
   context.fillText("by", x, textY);
   const markX = x + context.measureText("by").width + BYLINE.markGap;
   context.drawImage(mark, markX, y, BYLINE.mark, BYLINE.mark);
-  context.fillText("OpenBot", markX + BYLINE.mark + BYLINE.markGap, textY);
+  context.fillText("Meshpool Bot", markX + BYLINE.mark + BYLINE.markGap, textY);
 }
 
 function setNameFont(context: CanvasRenderingContext2D, size: number): void {
@@ -185,13 +185,8 @@ export async function drawLogo(
   const svg = host.querySelector("svg")?.cloneNode(true);
   dispose();
   if (!(svg instanceof SVGSVGElement)) return;
-  svg.querySelector(".app-logo-background")?.setAttribute("fill", colors.logo);
-  for (const eye of svg.querySelectorAll(".app-logo-eye")) {
-    eye.setAttribute("fill", "none");
-    eye.setAttribute("stroke", colors.logoEye);
-    eye.setAttribute("stroke-width", "9.5");
-    eye.setAttribute("stroke-linecap", "round");
-    eye.setAttribute("stroke-linejoin", "round");
+  for (const mesh of svg.querySelectorAll(".app-logo-mesh")) {
+    mesh.setAttribute("fill", colors.logo);
   }
   context.drawImage(await loadSvg(svg, size), x, y, size, size);
 }
