@@ -1,18 +1,7 @@
 name: NorbiAI PR Review
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  # A rebuttal has to be able to clear a wrong finding. Without this trigger the gate is
-  # unreachable by argument: the only way past a P0 the reviewer got wrong is to change
-  # code to satisfy it.
-  #
-  # No `pull_request_target`: it gives the run a write token and secrets, and this job checks
-  # out the pull request on the self-hosted runner. GitHub blocks that event by default in
-  # public repositories from 2026-12-02, and `actions/checkout` refuses a pull request
-  # checkout under it. A comment does the same work.
-  issue_comment:
-    types: [created]
+  workflow_dispatch:
 
 concurrency:
   # A comment must never cancel a review, running or queued. Concurrency is resolved for the

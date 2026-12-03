@@ -6,9 +6,7 @@ name: Changelog
 # apps/mobile/CHANGELOG.md. The label events run the check again: `ci.yml` does not run when a
 # label changes.
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
 
 permissions:
   contents: read

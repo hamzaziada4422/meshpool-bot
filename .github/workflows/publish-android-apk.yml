@@ -13,10 +13,6 @@ name: Publish the Android APK
 # public already. A run fails when the version has no release, because the link on the site is then
 # dead. See apps/mobile/README.md#android-apk.
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/auth-api/src/server/mobile-features-config.ts
   # After a failed run, or after `Stage the Android APK` made a draft for a version that the site
   # already offers.
   workflow_dispatch:

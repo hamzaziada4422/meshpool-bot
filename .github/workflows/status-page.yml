@@ -7,10 +7,6 @@ name: Status page
 # of the team (apps/status/scripts/notify.ts). The `alert` job reports check runs that fail. The
 # `next` job starts the next check run, because GitHub drops most scheduled runs.
 on:
-  # In October 2026 GitHub started 5 to 7 of the 288 scheduled runs a day. A scheduled run checks the
-  # services as the other runs do, and starts the `next` chain again when it stopped.
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       bootstrap:
@@ -21,16 +17,6 @@ on:
         description: Also send a test event to each active status webhook.
         type: boolean
         default: false
-  # A maintainer's change to an incident issue shows on the page without a wait for the schedule.
-  # Anyone can start these events, so they only read the issues again: no probes, no run counts, no
-  # issue writes, and no new history. Issues and comments that GITHUB_TOKEN writes start no run.
-  # The job `if` skips text that the page drops: a comment from another person, or an issue that
-  # another person wrote (only its author and maintainers can change it). A private member can show
-  # as CONTRIBUTOR; the next scheduled run shows that person's change.
-  issues:
-    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
-  issue_comment:
-    types: [created, edited, deleted]
 
 permissions: {}
 

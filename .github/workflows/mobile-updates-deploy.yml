@@ -4,11 +4,6 @@ name: Deploy mobile update server
 # its own workflow and its own deploy token, so a problem here cannot stop a deploy of the account
 # Worker in CI. It deploys only when the Worker changes. See apps/mobile-updates/README.md.
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/mobile-updates/**
-      - .github/workflows/mobile-updates-deploy.yml
   workflow_dispatch:
 
 permissions: {}

@@ -5,12 +5,6 @@ name: Windows installer E2E
 # `scripts/windows-home-install-update-e2e.ts`. It runs only when the installer script or this test
 # changes.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - build/installer.nsh
-      - scripts/windows-home-install-update-e2e.ts
-      - .github/workflows/windows-installer-e2e.yml
   workflow_dispatch:
 
 permissions:

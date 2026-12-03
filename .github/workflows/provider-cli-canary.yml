@@ -8,8 +8,6 @@ name: Provider CLI canary
 # the second failed run in a row and closes it after a run that passes. An issue that a person closes
 # stays closed until the canary passes and then fails two times again.
 on:
-  schedule:
-    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions: {}

@@ -17,8 +17,6 @@ name: Release upgrade history
 # disk and memory of each migration. The full 17 GB size needs about 85 GB of free disk, which a
 # hosted runner does not have.
 on:
-  schedule:
-    - cron: "41 5 * * 1"
   workflow_dispatch:
     inputs:
       oldest:
