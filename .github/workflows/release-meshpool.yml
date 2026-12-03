@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.apple_silicon &&'[{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]' || '[{"arch":"arm64","label":"Apple Silicon","os":"macos-15","app_dir":"mac-arm64","suffix":"macos-arm64"},{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]') }}
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.apple_silicon &&'[{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]' || '[{"arch":"arm64","label":"Apple Silicon","os":"macos-26","app_dir":"mac-arm64","suffix":"macos-arm64"},{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]') }}
     permissions:
       contents: read
     env:
@@ -102,6 +102,27 @@ jobs:
           bun run install:remote-desktop-runtime
           bun run verify:remote-desktop-runtime
           bun run prepare:cua-driver
+
+      - name: Compile the macOS app icon
+        shell: bash
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"
+          export DEVELOPER_DIR="$xcode/Contents/Developer"
+          xcrun actool --version
+          work="$RUNNER_TEMP/macos-icon"
+          rm -rf "$work"
+          mkdir -p "$work/out"
+          cp -R build/icon-production.icon "$work/Icon.icon"
+          xcrun actool "$work/Icon.icon" --compile "$work/out" \
+            --output-format human-readable-text --warnings --errors \
+            --output-partial-info-plist "$work/out/assetcatalog_generated_info.plist" \
+            --app-icon Icon --include-all-app-icons --enable-on-demand-resources NO \
+            --development-region en --target-device mac --minimum-deployment-target 26.0 --platform macosx
+          cp "$work/out/Assets.car" build/macos/Assets.car
+          if git diff --quiet -- build/macos/Assets.car; then
+            echo "actool did not change build/macos/Assets.car." >&2
+            exit 1
+          fi
 
       - name: Build the ${{ matrix.label }} app
         shell: bash

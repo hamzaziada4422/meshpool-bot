@@ -6,6 +6,18 @@ All notable changes to Meshpool Bot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.81.6] - 2026-12-03
+
+### Fixed
+
+- The macOS app shows the Meshpool icon in Finder, the Dock and Launchpad. The release build now
+  compiles the icon from the Meshpool icon source.
+- The macOS app no longer asks for the keychain password at each start. It keeps its secrets in its
+  own "MeshpoolBot Safe Storage" keychain item. Secrets that you saved in 0.81.5 must be entered
+  again.
+- The release includes a native Apple Silicon macOS app. The Intel app ran through Rosetta on Apple
+  Silicon and made the computer slow.
+
 ## [0.81.5] - 2026-12-03
 
 ### Added
