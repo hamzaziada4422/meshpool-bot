@@ -10,10 +10,6 @@ on:
         description: Release tag to build and upload, such as v0.81.4. The tag is made on the selected commit when it does not exist.
         type: string
         required: true
-      apple_silicon:
-        description: Build the Apple Silicon macOS app. Turn it off when GitHub has no Apple Silicon runner; the Intel app also runs on Apple Silicon.
-        type: boolean
-        default: true
 
 permissions: {}
 
@@ -73,17 +69,26 @@ jobs:
   macos:
     name: Build ad-hoc signed macOS ${{ matrix.label }}
     needs: validate
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.apple_silicon &&'[{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]' || '[{"arch":"arm64","label":"Apple Silicon","os":"macos-26","app_dir":"mac-arm64","suffix":"macos-arm64"},{"arch":"x64","label":"Intel","os":"macos-15-intel","app_dir":"mac","suffix":"macos-x64"}]') }}
+        include:
+          - arch: arm64
+            label: Apple Silicon
+            app_dir: mac-arm64
+            suffix: macos-arm64
+          - arch: x64
+            label: Intel
+            app_dir: mac
+            suffix: macos-x64
     permissions:
       contents: read
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
       GITHUB_TOKEN: ${{ github.token }}
+      OPENBOT_TARGET_ARCH: ${{ matrix.arch }}
     steps:
       - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,12 +101,12 @@ jobs:
 
       - name: Install and verify native runtimes
         run: |
-          bun run install:codex-runtime
-          bun run install:claude-runtime
-          bun run install:grok-runtime
-          bun run install:remote-desktop-runtime
+          bun scripts/install-codex-runtime.ts darwin ${{ matrix.arch }}
+          bun scripts/install-claude-runtime.ts darwin ${{ matrix.arch }}
+          bun scripts/install-grok-runtime.ts darwin ${{ matrix.arch }}
+          bun scripts/install-remote-desktop-runtime.ts darwin ${{ matrix.arch }}
           bun run verify:remote-desktop-runtime
-          bun run prepare:cua-driver
+          bun scripts/install-cua-driver.ts darwin ${{ matrix.arch }}
 
       - name: Compile the macOS app icon
         shell: bash
@@ -129,6 +134,14 @@ jobs:
         run: |
           bun run voice:prepare-runtime
           bun run build
+          if [[ "$OPENBOT_TARGET_ARCH" != "$(node -p process.arch)" ]]; then
+            mv node_modules/electron/dist "$RUNNER_TEMP/electron-dist"
+            rm -rf node_modules
+            bun install --frozen-lockfile --ignore-scripts --cpu="$OPENBOT_TARGET_ARCH" --os=darwin
+            mv "$RUNNER_TEMP/electron-dist" node_modules/electron/dist
+            test -d "node_modules/@lydell/node-pty-darwin-$OPENBOT_TARGET_ARCH"
+            test -d "node_modules/@node-datachannel/darwin-$OPENBOT_TARGET_ARCH"
+          fi
           log="$RUNNER_TEMP/electron-builder-mac.log"
           for attempt in 1 2 3; do
             if bun x electron-builder --mac --${{ matrix.arch }} --publish never \

@@ -8,6 +8,7 @@ import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
 import { isMissingFileError } from "../src/backend/file-errors";
+import { buildsForHostArchitecture, targetArchitecture } from "./target-architecture";
 
 const logger = createOpenBotLogger("verify-macos-package");
 
@@ -29,8 +30,7 @@ const EXPECTED_MACOS_ICON_FILES = [
   "icon_512x512@2x.png",
 ] as const;
 
-const architecture = process.arch === "arm64" ? "arm64" : process.arch === "x64" ? "x64" : null;
-if (!architecture) throw new Error(`Meshpool Bot does not ship for macOS ${process.arch}.`);
+const architecture = targetArchitecture();
 const machOArchitecture = architecture === "arm64" ? "arm64" : "x86_64";
 const appPath = resolve(
   process.argv[2] ?? (architecture === "arm64" ? "dist/mac-arm64/MeshpoolBot.app" : "dist/mac/MeshpoolBot.app"),
@@ -210,7 +210,8 @@ for (const [fuse, expected] of expectedFuses) {
   }
 }
 
-await verifyLaunch(executablePath);
+if (buildsForHostArchitecture()) await verifyLaunch(executablePath);
+else logger.warn(`Skipped the launch check: this ${process.arch} computer cannot run the ${architecture} app.`);
 
 logger.info(`Verified ${appPath}`);
 logger.info(

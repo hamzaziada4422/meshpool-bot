@@ -11,6 +11,7 @@ import {
   VOICE_SPEECH_DETECTOR,
 } from "../src/main/voice-model-service";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "./elf-search-paths";
+import { targetArchitecture } from "./target-architecture";
 
 const logger = createOpenBotLogger("prepare-voice");
 
@@ -60,7 +61,7 @@ const runtimeRoot = join(buildRoot, "runtime");
 const modelRoot = join(buildRoot, "model");
 const runtimeMarker = join(buildRoot, "runtime-package.txt");
 const runtimeOnly = process.argv.includes("--runtime-only");
-const target = `${process.platform}-${process.arch}`;
+const target = `${process.platform}-${targetArchitecture()}`;
 const runtimePackage = RUNTIME_PACKAGES[target];
 
 if (!runtimePackage) {

@@ -3,6 +3,7 @@ import { createReadStream, existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
+import { targetArchitecture } from "./target-architecture";
 import { readUpdateManifest } from "./update-rollout";
 
 const logger = createOpenBotLogger("verify-update-artifacts");
@@ -45,7 +46,7 @@ if (platform === "linux" || platform === "linux-arm64") {
 
 const resourcesRoot =
   platform === "macos"
-    ? join(distRoot, process.arch === "arm64" ? "mac-arm64" : "mac", "MeshpoolBot.app", "Contents", "Resources")
+    ? join(distRoot, targetArchitecture() === "arm64" ? "mac-arm64" : "mac", "MeshpoolBot.app", "Contents", "Resources")
     : join(distRoot, platform === "windows" ? "win-unpacked" : `${platform}-unpacked`, "resources");
 if (!existsSync(join(resourcesRoot, "voice", "runtime", "sherpa-onnx.node"))) {
   throw new Error("The packaged application has no voice runtime.");
