@@ -1,0 +1,44 @@
+diff --git a/lib/install.js b/lib/install.js
+index 3580cdd003b210dd1a93baa759c7cddb05e8c79d..02c83691d8ffa30cb53ba865278ef10325a7cb63 100644
+--- a/lib/install.js
++++ b/lib/install.js
+@@ -223,21 +223,29 @@ async function install (gyp, argv) {
+               throw new Error(`${res.status} response downloading ${release.tarballUrl}`)
+             }
+ 
+-            await pipeline(
+-              res.body,
+-              // content checksum
+-              new ShaSum((_, checksum) => {
+-                const filename = path.basename(release.tarballUrl).trim()
+-                contentShasums[filename] = checksum
+-                log.verbose('content checksum', filename, checksum)
+-              }),
+-              tar.extract({
++            const tarballDir = await fs.mkdtemp(path.join(os.tmpdir(), 'node-gyp-tarball-'))
++            const tarballFile = path.join(tarballDir, path.basename(release.tarballUrl).trim())
++            try {
++              await pipeline(
++                res.body,
++                // content checksum
++                new ShaSum((_, checksum) => {
++                  const filename = path.basename(release.tarballUrl).trim()
++                  contentShasums[filename] = checksum
++                  log.verbose('content checksum', filename, checksum)
++                }),
++                createWriteStream(tarballFile)
++              )
++              await tar.extract({
++                file: tarballFile,
+                 strip: 1,
+                 cwd: tarExtractDir,
+                 filter: isValid,
+                 onwarn
+               })
+-            )
++            } finally {
++              await fs.rm(tarballDir, { recursive: true, force: true })
++            }
+           } catch (err) {
+           // something went wrong downloading the tarball?
+             if (err.code === 'ENOTFOUND') {
