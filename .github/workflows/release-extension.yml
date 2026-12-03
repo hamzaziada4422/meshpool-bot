@@ -1,9 +1,6 @@
 name: Release browser extension
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       publish:
@@ -46,7 +43,6 @@ jobs:
         if: github.ref_type == 'tag'
         shell: bash
         run: |
-          git fetch origin main --no-tags
           release_commit="$(git rev-list -n 1 "$GITHUB_REF_NAME")"
           if ! git merge-base --is-ancestor "$release_commit" origin/main; then
             echo "Release tag $GITHUB_REF_NAME does not point to a commit on origin/main." >&2

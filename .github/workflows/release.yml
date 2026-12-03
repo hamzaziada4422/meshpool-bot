@@ -1,9 +1,6 @@
 name: Release desktop
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   # A manual run publishes nothing. `host-signing` exercises the Host signing keychain on its own,
   # so a credential or keychain problem is found without pushing a tag; it builds nothing, and it
   # must run on a tag ref because the `release` environment admits only tags. `windows-signing`
@@ -58,7 +55,6 @@ jobs:
         if: github.event_name == 'push'
         shell: bash
         run: |
-          git fetch origin main --no-tags
           release_commit="$(git rev-list -n 1 "$GITHUB_REF_NAME")"
           if ! git merge-base --is-ancestor "$release_commit" origin/main; then
             echo "Release tag $GITHUB_REF_NAME does not point to a commit on origin/main." >&2

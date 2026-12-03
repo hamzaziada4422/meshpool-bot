@@ -10,13 +10,6 @@ name: Announce mobile release on Discord
 # loses nothing: the next deploy, or the schedule, posts it. The desktop release has its own post in
 # `release.yml`. See apps/mobile/README.md#discord-announcement.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
-  # A fallback for a deploy that does not end a CI run, such as a manual Worker deploy.
-  schedule:
-    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       version:

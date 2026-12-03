@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
 import {
   mkdirSync,
@@ -51,7 +52,6 @@ import { sourceText } from "@openbot/i18n/source";
 import { plugin } from "bun";
 import { Effect, Exit } from "effect";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import type { TeamWebRtcChannel } from "../src/main/team-webrtc-bridge";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/server-safe-mode-e2e");
@@ -196,6 +196,24 @@ function snapshot(directory: string): Record<string, { size: number; mtimeMs: nu
   };
   walk(directory);
   return files;
+}
+
+function createDatabaseInChildProcess(directory: string): string {
+  const source = [
+    `const { runCauseEffect } = await import(${JSON.stringify(resolve(import.meta.dirname, "../src/backend/effect-boundary.ts"))});`,
+    `const { OpenBotDatabase } = await import(${JSON.stringify(resolve(import.meta.dirname, "../src/backend/openbot-database.ts"))});`,
+    "const database = new OpenBotDatabase(process.env.SERVER_SAFE_MODE_USER_DATA);",
+    "await runCauseEffect(database.initialize());",
+    "database.close();",
+    "process.stdout.write(database.path);",
+  ].join("\n");
+  const child = spawnSync(process.execPath, ["--eval", source], {
+    cwd: resolve(import.meta.dirname, ".."),
+    encoding: "utf8",
+    env: { ...process.env, SERVER_SAFE_MODE_USER_DATA: directory },
+  });
+  if (child.status !== 0) throw new Error(`The database setup process failed: ${child.stderr}`);
+  return child.stdout;
 }
 
 class LoopbackBridge extends TeamWebRtcBridge {
@@ -411,10 +429,7 @@ const peers: InstanceType<typeof TeamWebRtcHostPeer>[] = [];
 
 try {
   mkdirSync(userData, { recursive: true });
-  const database = new OpenBotDatabase(userData);
-  await runCauseEffect(database.initialize());
-  const databaseFile = relative(userData, database.path);
-  database.close();
+  const databaseFile = relative(userData, createDatabaseInChildProcess(userData));
   const setup = new TeamStore(join(userData, TEAM_STORE_FILE));
   await runCauseEffect(setup.initialize());
   const identity = await runCauseEffect(setup.configure("E2E Host", OWNER.username, OWNER.password));

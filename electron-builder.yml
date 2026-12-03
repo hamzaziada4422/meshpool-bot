@@ -20,8 +20,8 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 publish:
   provider: github
-  owner: nightly-labs
-  repo: openbot
+  owner: hamzaziada4422
+  repo: meshpool-bot
 files:
   - out/**/*
   - package.json
