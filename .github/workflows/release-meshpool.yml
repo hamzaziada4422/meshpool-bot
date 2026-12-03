@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build and upload, such as v0.81.4
+        description: Release tag to build and upload, such as v0.81.4. The tag is made on the selected commit when it does not exist.
         type: string
         required: true
 
@@ -19,6 +19,7 @@ concurrency:
 
 env:
   RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  SOURCE_REF: ${{ github.event_name == 'push' && github.ref || github.sha }}
 
 jobs:
   validate:
@@ -29,22 +30,30 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.commit.outputs.commit }}
     steps:
-      - name: Check out tagged source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Require release commit on main
+        id: commit
         shell: bash
         run: |
-          release_commit="$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")"
+          release_commit="$(git rev-parse HEAD)"
           if ! git merge-base --is-ancestor "$release_commit" origin/main; then
-            echo "Release tag $RELEASE_TAG does not point to a commit on origin/main." >&2
+            echo "Release commit $release_commit is not on origin/main." >&2
             exit 1
           fi
+          tagged_commit="$(git rev-parse -q --verify "refs/tags/$RELEASE_TAG^{commit}" || true)"
+          if [[ -n "$tagged_commit" && "$tagged_commit" != "$release_commit" ]]; then
+            echo "Release tag $RELEASE_TAG points to $tagged_commit, not to $release_commit." >&2
+            exit 1
+          fi
+          echo "commit=$release_commit" >> "$GITHUB_OUTPUT"
 
       - name: Require matching package version
         id: version
@@ -82,10 +91,10 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
       GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: Check out tagged source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ needs.validate.outputs.commit }}
           persist-credentials: false
 
       - name: Set up Bun
@@ -155,10 +164,10 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
-      - name: Check out tagged source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ needs.validate.outputs.commit }}
           persist-credentials: false
 
       - name: Set up Bun
@@ -212,10 +221,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check out tagged source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ needs.validate.outputs.commit }}
           persist-credentials: false
 
       - name: Set up Bun
@@ -243,6 +252,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ needs.validate.outputs.commit }}
         run: |
           shopt -s nullglob
           artifacts=(release-assets/release-*/* release-assets/latest-mac.yml release-assets/SHA256SUMS.txt)
@@ -251,7 +261,7 @@ jobs:
             gh release edit "$RELEASE_TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$RELEASE_TAG" "${artifacts[@]}" \
-              --generate-notes --latest \
+              --target "$RELEASE_COMMIT" --generate-notes --latest \
               --title "Meshpool Bot $RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY"
           fi
