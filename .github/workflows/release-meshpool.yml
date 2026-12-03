@@ -122,6 +122,9 @@ jobs:
       - name: Verify packaged application metadata and launch
         run: bun run verify:package -- "dist/${{ matrix.app_dir }}/MeshpoolBot.app"
 
+      - name: Verify update artifacts and sizes
+        run: bun run verify:update-artifacts macos
+
       - name: Generate checksums
         shell: bash
         run: |
@@ -177,6 +180,9 @@ jobs:
 
       - name: Verify packaged application metadata and launch
         run: bun run verify:package:win --require-update-metadata
+
+      - name: Verify update artifacts and sizes
+        run: bun run verify:update-artifacts windows
 
       - name: Generate checksums
         shell: pwsh
