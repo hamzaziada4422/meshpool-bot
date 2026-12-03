@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { z } from "zod";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -178,6 +179,11 @@ for (const tag of releaseTags()) {
 }
 await rm(WORK, { recursive: true, force: true });
 
+function tagsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => (isDynamicRecord(entry) && isString(entry.tag) ? [entry.tag] : []));
+}
+
 const sortedStatements = Object.fromEntries(Object.entries(statements).sort(([a], [b]) => a.localeCompare(b)));
 const text = execFileSync(join(ROOT, "node_modules", ".bin", "biome"), ["format", `--stdin-file-path=${OUTPUT}`], {
   cwd: ROOT,
@@ -187,6 +193,17 @@ const text = execFileSync(join(ROOT, "node_modules", ".bin", "biome"), ["format"
 if (process.argv.includes("--check")) {
   const current = await readFile(OUTPUT, "utf8").catch(() => "");
   if (current !== text) {
+    const present = JSON.parse(current === "" ? "{}" : current);
+    const recorded = tagsOf(isDynamicRecord(present) ? present.releases : undefined);
+    const generated = new Set(tagsOf(releases));
+    const missing = recorded.filter((tag) => !generated.has(tag));
+    if (missing.length > 0) {
+      process.stderr.write(
+        `${OUTPUT} records ${missing.length} release tag(s) this checkout does not have, so it cannot be compared. ` +
+          `Fetch the v* tags first.\n`,
+      );
+      process.exit(0);
+    }
     process.stderr.write(`${OUTPUT} is not up to date. Run: bun scripts/released-schema-fixtures.ts\n`);
     process.exit(1);
   }

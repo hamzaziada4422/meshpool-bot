@@ -308,7 +308,7 @@ function packSkillMarkdown(markdown: string, pack: Pack, folder: string, hasAgen
       : []),
     `The license and notice are in \`../${prefix}/LICENSE\` and \`../${prefix}/NOTICE.md\`.`,
   ];
-  return `${frontmatter}${markdown.slice(end).trimEnd()}\n\n## ${prefix} in MeshpoolBot\n\n${notes.map((note) => `- ${note}`).join("\n")}\n`;
+  return `${frontmatter}${markdown.slice(end).trimEnd()}\n\n## ${prefix} in Meshpool Bot\n\n${notes.map((note) => `- ${note}`).join("\n")}\n`;
 }
 
 function renamePackReferences(
