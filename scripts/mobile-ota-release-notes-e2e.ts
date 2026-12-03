@@ -10,12 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT = join(root, ".openbot-build", "mobile-ota-release-notes-e2e.json");
 const CHANGELOG = "apps/mobile/CHANGELOG.md";
 const NOTES = "apps/mobile/changelog.d";
-const VERSION_FILES = [
-  "apps/mobile/app.json",
-  "apps/mobile/package.json",
-  "bun.lock",
-  "apps/mobile/release-announcement.json",
-];
+const VERSION_FILES = ["apps/mobile/app.json", "apps/mobile/package.json", "bun.lock"];
 
 const work = mkdtempSync(join(tmpdir(), "openbot-mobile-ota-notes-e2e-"));
 const read = (path: string) => readFileSync(join(work, path), "utf8");
@@ -71,7 +66,6 @@ try {
     "bun.lock",
     `{\n  "workspaces": {\n    "apps/mobile": {\n      "name": "@openbot/mobile",\n      "version": "1.4.8",\n    },\n  },\n}\n`,
   );
-  write("apps/mobile/release-announcement.json", JSON.stringify({ version: "1.4.8", highlights: ["One."] }));
   write(
     CHANGELOG,
     [
@@ -165,7 +159,7 @@ try {
       existsSync(join(work, NOTES, "README.md")),
     git("status", "--porcelain"),
   );
-  check("keeps the version files and the Discord highlights", versionFiles() === storeFiles, versionFiles());
+  check("keeps the version files", versionFiles() === storeFiles, versionFiles());
   result = cli("check-release-notes.ts", ["--ota"]);
   check("the changelog check accepts the section", result.status === 0, result.output);
   commit("OTA 1.4.8.1");

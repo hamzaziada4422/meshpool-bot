@@ -870,64 +870,6 @@ that link, it opens `/download/android`. Another store app can take the link and
 (not tested on a device); the user then downloads the APK from the site. Notifications use Firebase Cloud Messaging, so a phone with no Google Play services gets none.
 See [Fastlane universal APK download](https://docs.fastlane.tools/actions/download_universal_apk_from_google_play/).
 
-### Discord announcement
-
-Each store gets its own post in the OpenBot Discord when users of that store can see the version.
-The source is `apps/mobile/CHANGELOG.md`; the gate is production. The `Announce mobile release on
-Discord` workflow (`mobile-release-announcement.yml`) runs after each CI run on `main`, at minutes
-17 and 47 of each hour, and on a manual dispatch. It posts a version for a store only when the
-account Worker lists the version in `/v1/mobile/changelog?platform=<store>` and gives it the newest
-version and the flags of `apps/auth-api/src/server/mobile-features-config.ts` in
-`/v1/mobile/features`. Thus the post never comes before the deploy of the flags, the browser and
-`/changelog`. A newer push to `main` cancels an older CI run, and that does not lose a post: the next
-deploy or the schedule sends it.
-
-A tag `mobile-announced/v<version>/<store>` records each post. The workflow creates the tag, then
-posts; a failed post removes the tag, so the next run tries again. A version with a tag gets no post
-again. Only the newest dated version of each store gets a post, from 1.4.7 on. The desktop release
-has its own post and its own workflow (`docs/RELEASING.md#discord-announcement`).
-
-| Event | Title | Line under the title |
-| --- | --- | --- |
-| The first store | `OpenBot vx.y.z is out on iOS` | `The Android version comes out later.` |
-| The second store | `OpenBot vx.y.z is out on Android` | `It is already out on iOS.` |
-| Both stores in the same run | `OpenBot vx.y.z is out on iOS and Android` | none |
-| The other store skipped the version | `OpenBot vx.y.z is out on iOS` | none |
-
-The message mentions the `Mobile Release Pings` role, then has the title, the highlights, and one
-line of links to each store that has the version and to `Full Changelog`, the version on the Mobile
-tab of `/changelog`. It notifies only that role.
-
-Before the first store has the build, select the 3 to 5 changes in the version section that have
-the largest effect on users, and write them with the version in `apps/mobile/release-announcement.json`:
-
-```json
-{ "version": "x.y.z", "highlights": ["...", "...", "..."] }
-```
-
-Use the highlight rules of the desktop announcement. Both posts of a version use the same file.
-Replace the highlights of the previous version; the file holds only one version. Run
-`bun scripts/discord-mobile-release-announcement.ts check x.y.z` to see the posts.
-`bun run mobile:release` and `bun run mobile:release:published` stop while the file is not ready,
-and the Changelog workflow stops a pull request that adds a store date before the file is ready.
-
-`bun scripts/discord-mobile-release-announcement.ts plan` shows the posts that are due and why the
-others wait. To post a version again, or an older one, run
-`gh workflow run mobile-release-announcement.yml --ref main -f version=x.y.z -f stores=ios -f again=true`.
-For a post that you sent by hand, run
-`bun scripts/discord-mobile-release-announcement.ts mark-posted x.y.z ios`, so the workflow does not send it again.
-
-One-time setup:
-
-1. In GitHub repository settings, create the `release-mobile` environment. Under deployment branches
-   and tags, select only the `main` branch.
-2. In Discord, open the settings of the announcement channel, then Integrations > Webhooks. Make a
-   webhook named `OpenBot` with the OpenBot icon. Add its URL as the environment secret
-   `DISCORD_MOBILE_RELEASE_WEBHOOK_URL`. It can be the same channel as the desktop post.
-3. In Discord, turn on Developer Mode, open Server Settings > Roles, right-click `Mobile Release Pings`
-   and select Copy Role ID. Add the ID as the environment variable `DISCORD_MOBILE_RELEASE_ROLE_ID`.
-4. A tag ruleset must let GitHub Actions create and delete tags that start with `mobile-announced/`.
-
 ## Over-the-air updates
 
 An over-the-air (OTA) update sends a new JavaScript bundle to the phones that have a store binary.

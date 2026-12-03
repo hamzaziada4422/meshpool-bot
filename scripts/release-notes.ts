@@ -63,6 +63,14 @@ export function otaVersion(version: string): { store: string; number: number } |
   return store === "" ? undefined : { store, number: Number(number) };
 }
 
+export function mobileVersions(changelog: string): { version: string; dates: StoreDates }[] {
+  return changelog.split(/\r?\n/).flatMap((line) => {
+    const [, version = "", text = ""] = /^## \[([^\]]+)\] - (.+)$/.exec(line) ?? [];
+    const dates = parseStoreDates(text);
+    return dates === undefined || otaVersion(version) !== undefined ? [] : [{ version, dates }];
+  });
+}
+
 export function otaSectionProblems(changelog: string): string[] {
   const headings = changelog.split(/\r?\n/).flatMap((line) => {
     const [, version = ""] = /^## \[([^\]]+)\]/.exec(line) ?? [];

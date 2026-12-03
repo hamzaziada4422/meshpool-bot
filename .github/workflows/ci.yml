@@ -1733,9 +1733,6 @@ jobs:
           GIT_COMMITTER_EMAIL: ci@example.invalid
         run: bun run test:mobile-ota-notes
 
-      - name: Run the mobile release announcement E2E test
-        run: bun run test:mobile-release-announcement
-
       - name: Upload the mobile update E2E reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1744,7 +1741,6 @@ jobs:
           path: |
             .openbot-build/mobile-ota-e2e/report.json
             .openbot-build/mobile-ota-release-notes-e2e.json
-            .openbot-build/mobile-release-announcement-e2e.json
           if-no-files-found: ignore
 
       - name: Remember that this job passed

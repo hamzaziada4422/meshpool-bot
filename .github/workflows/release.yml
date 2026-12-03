@@ -69,8 +69,6 @@ jobs:
       - name: Validate release version
         id: release
         shell: bash
-        env:
-          DISCORD_RELEASE_ROLE_ID: ${{ vars.DISCORD_RELEASE_ROLE_ID }}
         run: |
           package_version="$(bun -p 'require("./package.json").version')"
           tag_version="${GITHUB_REF_NAME#v}"
@@ -81,12 +79,6 @@ jobs:
           bun scripts/check-release-notes.ts
           # The start recovery reads which schema each release before this check can open.
           bun scripts/released-schema-versions.ts
-          # The `discord-announce` job of a tag push needs the role, so stop before the release.
-          if [[ "$GITHUB_EVENT_NAME" == "push" && -z "$DISCORD_RELEASE_ROLE_ID" ]]; then
-            echo "DISCORD_RELEASE_ROLE_ID is not set. See docs/RELEASING.md#discord-announcement." >&2
-            exit 1
-          fi
-          bun scripts/discord-release-announcement.ts check "$package_version"
           bun scripts/whats-new-translations.ts "$package_version"
           echo "version=$package_version" >> "$GITHUB_OUTPUT"
           echo "tag=v$package_version" >> "$GITHUB_OUTPUT"
@@ -1167,38 +1159,6 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --title "Meshpool Bot $RELEASE_TAG"
           fi
-
-  # Posts the highlights of `.github/release-announcement.json`, which the `validate` job checked, as
-  # Meshpool Bot through a channel webhook (docs/RELEASING.md#discord-announcement). It waits for the
-  # Docker image and the boat snapshot, so the post says "is out" only when every channel has the
-  # version. A failure here does not undo the release: re-run this job. A re-run after a success
-  # posts the message again.
-  discord-announce:
-    name: Announce the release on Discord
-    needs: [validate, publish, docker-publish, hosted-release]
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment: release
-    permissions:
-      contents: read
-    steps:
-      - name: Check out tagged source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Bun
-        uses: ./.github/actions/setup-bun
-        with:
-          install: none
-
-      - name: Post the announcement
-        env:
-          DISCORD_RELEASE_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
-          DISCORD_RELEASE_ROLE_ID: ${{ vars.DISCORD_RELEASE_ROLE_ID }}
-          RELEASE_VERSION: ${{ needs.validate.outputs.release_version }}
-        run: bun scripts/discord-release-announcement.ts send "$RELEASE_VERSION"
 
   hosted-release:
     name: Publish boat server snapshot

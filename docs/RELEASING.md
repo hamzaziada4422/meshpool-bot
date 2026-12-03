@@ -528,45 +528,6 @@ its own local marker when post-update notes are added there. Desktop notes must 
 version or the version of a connected server. This desktop feature does not change mobile,
 public web, Signal, database schemas, or Team API contracts.
 
-### Discord announcement
-
-Each desktop release posts a message in the Meshpool Bot Discord. Before publishing a desktop release,
-select the 3 to 5 changes in its `CHANGELOG.md` section that have the largest effect on users, and
-write them with the version in `.github/release-announcement.json`:
-
-```json
-{ "version": "x.y.z", "highlights": ["...", "...", "..."] }
-```
-
-Write each highlight as one short, plain sentence that tells the user what they can do now. Put a
-required upgrade step first. Use the rules of the post-update notes: do not copy commit messages,
-developer setup, internal paths, credentials, or unpublished plans. Replace the highlights of the
-previous release; the file holds only one version.
-
-`scripts/discord-release-announcement.ts` builds the message: a mention of the `Release Pings`
-role, the title `Meshpool Bot vx.y.z is out`, the highlights, and a link to the version on `/changelog`.
-It notifies only that role, not `@everyone` or `@here`. Run
-`bun scripts/discord-release-announcement.ts check x.y.z` to see it. The tag workflow and
-`bun run release:preflight` stop when the file is not for the release version, has fewer than 3 or
-more than 5 highlights, has a highlight that is empty or has a placeholder, a line break or a
-mention, or makes a message longer than 2000 characters. They also stop when the
-`DISCORD_RELEASE_ROLE_ID` repository variable is not set or is not a Discord role ID. After the GitHub Release, the Docker image and the
-boat snapshot are published, the `discord-announce` job posts the message as Meshpool Bot through the
-channel webhook in the `DISCORD_RELEASE_WEBHOOK_URL` secret of the `release` environment. The job
-fails, and posts nothing, when `DISCORD_RELEASE_ROLE_ID` is not set. A failed post does not undo the
-release: re-run the job. A re-run after a successful post posts the message again.
-
-One-time setup:
-
-1. In Discord, open the settings of the announcement channel, then Integrations > Webhooks. Make a
-   webhook named `Meshpool Bot` with the Meshpool Bot icon. Add its URL as the secret
-   `DISCORD_RELEASE_WEBHOOK_URL` of the `release` environment.
-2. In Discord, turn on Developer Mode, open Server Settings > Roles, right-click `Release Pings` and
-   select Copy Role ID. Add the ID as the repository variable `DISCORD_RELEASE_ROLE_ID`.
-
-The mobile app has its own post, file, webhook and workflow. It waits until both stores have the
-version. See [the mobile Discord announcement](../apps/mobile/README.md#discord-announcement).
-
 ## Publish a version
 
 Start from a clean, up-to-date `main` branch. For the first release, `package.json` and
@@ -591,7 +552,7 @@ under the new dated version heading, and deletes the `changelog.d` files. Review
 preparation before creating the tag:
 
 ```bash
-git add package.json CHANGELOG.md changelog.d .github/release-announcement.json
+git add package.json CHANGELOG.md changelog.d
 git commit -m "release: prepare vX.Y.Z"
 git push origin main
 bun run release:preflight
@@ -761,11 +722,6 @@ such as the SHA-512 or the size of a file.
 
 1. Push the tag. The release goes to 10% of the installs.
 2. Wait about one day. Then examine the release:
-   - Run the [release regression report](../.agents/skills/openpanel/SKILL.md#release-regression-report):
-     `gh workflow run release-regression.yml`. It posts to the private Discord channel. It compares
-     the two newest releases that each have 30 computers in the last 14 days. For some hours, a
-     10% stage can have fewer. When the report says that there is nothing to compare, or it does not
-     name the new release, wait and run it again.
    - With the `openpanel` skill, compare `system_unclean_exit` (by `previous_app_version`) and
      `system_startup` of the new and the previous version. The report does not show unclean exits.
    - Read the new crash reports and feedback for the new version.
@@ -798,7 +754,6 @@ asks for the check. A pause does not stop these:
   admin of a joined server asked for.
 - New downloads from the website, Nix, the Docker image, and hosted and self-installed servers.
   These do not read `stagingPercentage` (see [Servers and Docker](#servers-and-docker)).
-- The Discord announcement. It says that the release is out when the release is published.
 
 ### Ship a patch over a paused release
 
@@ -910,41 +865,6 @@ service routes. Use it on a pull request that changes the extension.
 4. In the dashboard, set the distribution and the rollout percentage. The API publishes with the
    saved settings. After a change of visibility in the dashboard, publish once by hand.
 
-## Release health after publishing
-
-Before a staged rollout goes to 100%, run the release health check. It compares how the new release
-starts and keeps running with the release before it, over the same hours after each GitHub Release was
-published, from production analytics. Run it with the read-only ClickHouse access of the `openpanel`
-skill (`.agents/skills/openpanel/SKILL.md`):
-
-```sh
-MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
-./node_modules/.bin/dotenvx run -q -f apps/auth-api/.env.dev -fk "$MAIN/.env.keys" -- \
-  bun scripts/release-health.ts <version>
-```
-
-It prints a table per platform and for servers, and writes `.openbot-build/release-health/report.json`.
-The metrics are finished starts (only starts with a known start kind: the first start after a fresh install has the kind `unknown`, mostly stops at sign-in, and a new Latest release gets all new installs at once), the share of the computers with a crash, with a startup crash and
-with a quit hang, and update arrivals: the share of the computers that started an update install and
-then started a version other than the one that installed it, before the end of the window. The crash
-and hang metrics count each computer once, so one computer that crashes again and again does not stop
-a rollout. They skip an unclean exit when the next start has a different version: on Windows the
-installer stops a running Meshpool Bot that did not start the install, and that is not a crash of the
-release. The table also shows crashes, startup crashes and quit hangs per 100 starts, for
-information only. An install of an older release that a computer downloaded
-earlier counts for the window in which it started. The thresholds are in the script header.
-
-- Exit code 0: no metric is clearly worse. Raise the rollout.
-- Exit code 1: a metric is clearly worse. Keep the rollout where it is, find the cause, and publish a
-  patch version if the release is bad.
-- Exit code 3: not enough data yet. Run it again later. The previous release gets the same number of
-  hours, so a check soon after the release is fair, but it needs 200 starts in each group, and 200
-  computers for the crash and hang shares.
-
-`.github/workflows/release-health.yml` runs the check for the newest release every two hours in its
-first 72 hours. When a metric is worse, or the check fails, it posts to the private release regression
-Discord channel, not to the public release channel.
-
 Before working this checklist, audit the changes since the last released tag with the
 `.agents/skills/release-upgrade-safety/` skill: it covers the upgrade and data-loss hazards an
 installed user cannot undo — the in-place database migration, the `userData` files nothing backs up,
@@ -995,8 +915,7 @@ Before creating the first tag or any later release:
     confirm the AppImage starts with the sandbox on, that `xdg-open 'openbot://join?...'` focuses the
     running application, that a provider downloads in-app, that the page rail is drawn, and that the
     microphone control is absent;
-14. confirm `CHANGELOG.md` and `.github/release-announcement.json` describe the version and the
-    working tree is clean;
+14. confirm `CHANGELOG.md` describes the version and the working tree is clean;
 15. create and push the version commit, and create the tag locally, only after CI passes on `main`;
 16. read the running Signal commit of both machines from `curl -fsS https://signal1.openbot.run/health/live`
     and `curl -fsS https://signal2.openbot.run/health/live`, not from `signal.openbot.run`, which reaches only

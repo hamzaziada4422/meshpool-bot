@@ -31,7 +31,7 @@ const DESKTOP: ReleaseTarget = {
   changelog: "CHANGELOG.md",
   fragmentDir: FRAGMENT_DIR,
   versionFiles: ["package.json"],
-  next: "write the Discord highlights in .github/release-announcement.json (docs/RELEASING.md#discord-announcement), commit package.json, CHANGELOG.md, changelog.d and the announcement, push, run preflight, then tag it",
+  next: "commit package.json, CHANGELOG.md and changelog.d, push, run preflight, then tag it",
 };
 
 const MOBILE: ReleaseTarget = {

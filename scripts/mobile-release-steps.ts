@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { isNewerMobileVersion } from "../packages/contracts/src/mobile-features";
-import { MOBILE_ANNOUNCEMENT_FILE, mobileAnnouncementProblems } from "./discord-mobile-release-announcement";
 import {
   formatStoreDates,
   MOBILE_CHANGELOG,
@@ -113,7 +112,6 @@ export function withStoreFeatures(source: string, store: MobileStore, version: s
 export interface PublishPlan {
   changes: FileChange[];
   skipped: { version: string; store: MobileStore }[];
-  announcementProblems: string[];
 }
 
 export function publishPlan(version: string, stores: readonly MobileStore[], skipOlder: boolean): PublishPlan {
@@ -159,11 +157,7 @@ export function publishPlan(version: string, stores: readonly MobileStore[], ski
       summary: `${names} feature flags up to ${version} (a flag at "0" stays off), newest ${names} version ${version}`,
     });
   }
-  return {
-    changes,
-    skipped,
-    announcementProblems: mobileAnnouncementProblems(readText(MOBILE_ANNOUNCEMENT_FILE), version),
-  };
+  return { changes, skipped };
 }
 
 export function skipPlan(version: string, store: MobileStore, undo: boolean): FileChange[] {

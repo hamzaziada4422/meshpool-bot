@@ -34,8 +34,8 @@ The command moves the items of the files here that are new since `--base` into a
 files. Its heading has the date and the platforms that get the update, such as
 `## [1.4.8.1] - 2026-11-12 (Android)`, or only the date for both platforms. A file that `--base`
 already has stays here for the next store version, because it can describe a change that needs new
-native code. The command does not change `apps/mobile/app.json`, `apps/mobile/package.json`,
-`bun.lock` or `apps/mobile/release-announcement.json`.
+native code. The command does not change `apps/mobile/app.json`, `apps/mobile/package.json` or
+`bun.lock`.
 
 - `--head <ref>` is the commit of the update. The default is `HEAD`.
 - `--date YYYY-MM-DD` is the day of the update. The default is today, in UTC.

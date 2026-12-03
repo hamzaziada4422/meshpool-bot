@@ -2,15 +2,6 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { emitKeypressEvents } from "node:readline";
 import {
-  announcedTag,
-  announcedTags,
-  defaultEndpoints,
-  liveProblem,
-  MOBILE_ANNOUNCEMENT_FILE,
-  mobileVersions,
-  planPosts,
-} from "./discord-mobile-release-announcement";
-import {
   appVersion,
   assertCleanTree,
   type FileChange,
@@ -32,6 +23,7 @@ import {
   MOBILE_STORES,
   MOBILE_VERSION_FILES,
   type MobileStore,
+  mobileVersions,
   SKIPPED,
 } from "./release-notes";
 
@@ -89,24 +81,12 @@ function storeChoices(stores: readonly MobileStore[] = MOBILE_STORES): { label: 
 
 async function overview(): Promise<void> {
   const versions = mobileVersions(readText(MOBILE_CHANGELOG)).slice(0, 4);
-  let tags: Set<string> | undefined;
-  try {
-    tags = await announcedTags(defaultEndpoints());
-  } catch {
-    tags = undefined;
-  }
-  const cell = (version: string, store: MobileStore, state: string | undefined) => {
-    const posted = tags?.has(announcedTag(version, store)) ? " ✓ post" : "";
-    return `${state ?? "In review"}${posted}`.padEnd(22);
-  };
+  const cell = (state: string | undefined) => (state ?? "In review").padEnd(22);
   process.stdout.write(`\n${BOLD("OpenBot mobile release")}   ${DIM(`version in app.json: ${appVersion()}`)}\n\n`);
   process.stdout.write(`  ${"Version".padEnd(10)}${"iOS".padEnd(22)}Android\n`);
   for (const { version, dates } of versions) {
-    process.stdout.write(
-      `  ${version.padEnd(10)}${cell(version, "ios", dates.ios)}${cell(version, "android", dates.android)}\n`,
-    );
+    process.stdout.write(`  ${version.padEnd(10)}${cell(dates.ios)}${cell(dates.android)}\n`);
   }
-  if (tags === undefined) process.stdout.write(DIM("  Could not read the post tags: run gh auth login.\n"));
 }
 
 async function onBranch(name: string, step: (branch: string) => Promise<string | undefined>): Promise<void> {
@@ -200,22 +180,6 @@ async function build(): Promise<void> {
   }
 }
 
-function editHighlights(version: string): void {
-  const current = JSON.parse(readText(MOBILE_ANNOUNCEMENT_FILE));
-  if (current?.version !== version) {
-    writeFileSync(MOBILE_ANNOUNCEMENT_FILE, `${JSON.stringify({ version, highlights: ["", "", ""] }, null, 2)}\n`);
-  }
-  process.stdout.write(
-    `\nWrite 3 to 5 highlights from the ${version} section of ${MOBILE_CHANGELOG}. Save and close the editor.\n`,
-  );
-  const editor = process.env.VISUAL || process.env.EDITOR || "vi";
-  spawnSync(editor, [MOBILE_ANNOUNCEMENT_FILE], { stdio: "inherit", shell: true });
-}
-
-function showMessages(version: string): void {
-  spawnSync("bun", ["scripts/discord-mobile-release-announcement.ts", "check", version], { stdio: "inherit" });
-}
-
 async function published(): Promise<void> {
   const stores = await choose("Which store made the build available?", numbered(storeChoices()));
   if (stores === undefined) return;
@@ -239,27 +203,10 @@ async function published(): Promise<void> {
 
   const names = stores.map((store) => MOBILE_STORE_NAMES[store]).join(" and ");
   await onBranch(`mobile-release/v${version}-${stores.join("-")}`, async () => {
-    let plan = publishPlan(version, stores, skipOlder);
-    let editedHighlights = false;
-    while (plan.announcementProblems.length > 0) {
-      process.stdout.write(`\n${MOBILE_ANNOUNCEMENT_FILE} is not ready for the Discord post:\n`);
-      for (const problem of plan.announcementProblems) process.stdout.write(`  - ${problem}\n`);
-      const edit = await confirm("Write the highlights now?");
-      if (!edit) {
-        spawnSync("git", ["checkout", "--", MOBILE_ANNOUNCEMENT_FILE]);
-        return undefined;
-      }
-      editHighlights(version);
-      editedHighlights = true;
-      plan = publishPlan(version, stores, skipOlder);
-    }
-    showChanges(plan.changes, [`${"Discord after the deploy".padEnd(52)}the posts below`]);
-    showMessages(version);
+    const plan = publishPlan(version, stores, skipOlder);
+    showChanges(plan.changes);
     const autoMerge = await chooseMerge();
-    if (autoMerge === undefined) {
-      spawnSync("git", ["checkout", "--", MOBILE_ANNOUNCEMENT_FILE]);
-      return undefined;
-    }
+    if (autoMerge === undefined) return undefined;
     for (const change of plan.changes) writeFileSync(change.path, change.text);
     const changed = [
       `\`${MOBILE_CHANGELOG}\`: ${plan.changes[0]?.summary ?? ""}.`,
@@ -268,21 +215,17 @@ async function published(): Promise<void> {
             `\`${MOBILE_FEATURES_CONFIG_FILE}\`: ${plan.changes.find((change) => change.path === MOBILE_FEATURES_CONFIG_FILE)?.summary}. This takes effect with the Worker deploy after the merge.`,
           ]
         : []),
-      editedHighlights
-        ? `\`${MOBILE_ANNOUNCEMENT_FILE}\`: the highlights for ${version}.`
-        : `\`${MOBILE_ANNOUNCEMENT_FILE}\` already has the highlights for ${version}.`,
-      `After the Worker deploy, \`mobile-release-announcement.yml\` posts on Discord that ${version} is out on ${names}.`,
     ];
     return openPullRequest({
       title: `Mark the mobile app ${version} available on ${names}, and turn on its cloud servers and browser flags`,
       autoMerge,
-      paths: [...plan.changes.map((change) => change.path), MOBILE_ANNOUNCEMENT_FILE],
+      paths: plan.changes.map((change) => change.path),
       body: pullRequestBody({
         linked: "None. Release step.",
         changed,
         surfaces:
-          "`apps/auth-api` (mobile feature flags and newest versions), mobile changelog, Discord announcement. No release notes: this PR records a release.",
-        verification: `\`bun scripts/discord-mobile-release-announcement.ts check ${version}\` passes; the pre-commit hook passed`,
+          "`apps/auth-api` (mobile feature flags and newest versions), mobile changelog. No release notes: this PR records a release.",
+        verification: "The pre-commit hook passed",
       }),
     });
   });
@@ -335,96 +278,13 @@ async function skip(): Promise<void> {
           `\`${MOBILE_CHANGELOG}\`: ${next[0]?.summary ?? ""}.`,
           entry.undo
             ? `\`/changelog\` shows ${name} as in review for ${entry.version} again.`
-            : `${name} will not ship ${entry.version}, because a newer version replaced it. \`/changelog\` shows it as skipped, and Discord gets no post.`,
+            : `${name} will not ship ${entry.version}, because a newer version replaced it. \`/changelog\` shows it as skipped.`,
         ],
         surfaces: "mobile changelog and `/changelog`. No release notes: this PR records a release.",
         verification: "The pre-commit hook passed",
       }),
     });
   });
-}
-
-async function highlights(): Promise<void> {
-  const version = appVersion();
-  await onBranch(`mobile-release/v${version}-highlights`, async () => {
-    editHighlights(version);
-    showMessages(version);
-    if (run("git", ["status", "--porcelain"]) === "") return undefined;
-    const autoMerge = await chooseMerge();
-    if (autoMerge === undefined) {
-      spawnSync("git", ["checkout", "--", MOBILE_ANNOUNCEMENT_FILE]);
-      return undefined;
-    }
-    return openPullRequest({
-      title: `Write the Discord highlights of the mobile app v${version}`,
-      autoMerge,
-      paths: [MOBILE_ANNOUNCEMENT_FILE],
-      body: pullRequestBody({
-        linked: "None. Release step.",
-        changed: [`\`${MOBILE_ANNOUNCEMENT_FILE}\`: the highlights for ${version}.`],
-        surfaces: "Discord announcement only. No release notes: this PR records a release.",
-        verification: `\`bun scripts/discord-mobile-release-announcement.ts check ${version}\` shows the posts`,
-      }),
-    });
-  });
-}
-
-async function live(): Promise<void> {
-  const endpoints = defaultEndpoints();
-  const changelog = readText(MOBILE_CHANGELOG);
-  process.stdout.write("\n");
-  for (const store of MOBILE_STORES) {
-    const newest = mobileVersions(changelog).find(
-      ({ dates }) => dates[store] !== undefined && dates[store] !== SKIPPED,
-    );
-    if (newest === undefined) continue;
-    const problem = await liveProblem(endpoints.site, newest.version, store);
-    process.stdout.write(
-      `  ${MOBILE_STORE_NAMES[store].padEnd(9)}${newest.version.padEnd(8)}${problem === undefined ? "live, flags as in main" : `not live: ${problem}`}\n`,
-    );
-  }
-  const plan = await planPosts(changelog, endpoints);
-  for (const post of plan.due) {
-    process.stdout.write(
-      `  Post due: ${post.version} on ${post.stores.map((store) => MOBILE_STORE_NAMES[store]).join(" and ")}. The next run sends it.\n`,
-    );
-  }
-  for (const entry of plan.waiting) {
-    process.stdout.write(`  Post waits: ${entry.version} on ${MOBILE_STORE_NAMES[entry.store]}: ${entry.reason}.\n`);
-  }
-  if (plan.due.length === 0 && plan.waiting.length === 0) process.stdout.write("  No post is due or waiting.\n");
-
-  const action = await choose(
-    "Posts",
-    numbered([
-      { label: "Run the announcement workflow now", value: "run" as const },
-      { label: "Record a post that I sent by hand", value: "mark" as const },
-    ]),
-  );
-  if (action === "run") {
-    run("gh", ["workflow", "run", "mobile-release-announcement.yml", "--ref", "main"]);
-    process.stdout.write("Started mobile-release-announcement.yml.\n");
-  }
-  if (action === "mark") {
-    const posts = [
-      ...plan.due.flatMap((post) => post.stores.map((store) => ({ version: post.version, store }))),
-      ...plan.waiting.map(({ version, store }) => ({ version, store })),
-    ];
-    if (posts.length === 0) {
-      process.stdout.write("\nNo post is due or waiting, so there is nothing to record.\n");
-      return;
-    }
-    const post = await choose(
-      "Which post did you send by hand?",
-      numbered(
-        posts.map((entry) => ({ label: `${entry.version} on ${MOBILE_STORE_NAMES[entry.store]}`, value: entry })),
-      ),
-    );
-    if (post === undefined) return;
-    spawnSync("bun", ["scripts/discord-mobile-release-announcement.ts", "mark-posted", post.version, post.store], {
-      stdio: "inherit",
-    });
-  }
 }
 
 if (!process.stdin.isTTY) {
@@ -439,8 +299,6 @@ const STEPS = {
   build,
   published,
   skip,
-  highlights,
-  live,
 } as const;
 
 for (;;) {
@@ -453,8 +311,6 @@ for (;;) {
         { label: "Build and send to TestFlight or Google Play", value: "build" as const },
         { label: "Mark a version as available in a store", value: "published" as const },
         { label: "Mark a version as skipped, or in review again", value: "skip" as const },
-        { label: "Write the Discord highlights", value: "highlights" as const },
-        { label: "Show the live state and the posts", value: "live" as const },
       ],
       "Exit",
     ),
