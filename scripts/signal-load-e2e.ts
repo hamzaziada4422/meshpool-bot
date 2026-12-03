@@ -72,9 +72,9 @@ function readBody(request: IncomingMessage): Promise<string> {
 function startControlPlane(port: number): Promise<Server> {
   const server = createServer(async (request, response) => {
     const body = await readBody(request);
-    const timestamp = String(request.headers["openbot-timestamp"] ?? "");
+    const timestamp = String(request.headers["meshpoolbot-timestamp"] ?? "");
     const signed =
-      String(request.headers["openbot-signature"] ?? "") === hmac(AUTH_WEBHOOK_SECRET, `${timestamp}.${body}`);
+      String(request.headers["meshpoolbot-signature"] ?? "") === hmac(AUTH_WEBHOOK_SECRET, `${timestamp}.${body}`);
     const answer = (status: number, value?: unknown) => {
       response.writeHead(status, { "Content-Type": "application/json" });
       response.end(value === undefined ? "" : JSON.stringify(value));

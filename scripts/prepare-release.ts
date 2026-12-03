@@ -1,7 +1,17 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { assembleSection, FRAGMENT_DIR, releaseFragments, releaseNotesProblems, UNRELEASED } from "./release-notes";
+import {
+  assembleSection,
+  FRAGMENT_DIR,
+  IN_REVIEW,
+  MOBILE_CHANGELOG,
+  MOBILE_FRAGMENT_DIR,
+  MOBILE_VERSION_FILES,
+  releaseFragments,
+  releaseNotesProblems,
+  UNRELEASED,
+} from "./release-notes";
 
 const logger = createOpenBotLogger("prepare-release");
 
@@ -24,6 +34,15 @@ const DESKTOP: ReleaseTarget = {
   next: "write the Discord highlights in .github/release-announcement.json (docs/RELEASING.md#discord-announcement), commit package.json, CHANGELOG.md, changelog.d and the announcement, push, run preflight, then tag it",
 };
 
+const MOBILE: ReleaseTarget = {
+  name: "Meshpool Bot mobile",
+  changelog: MOBILE_CHANGELOG,
+  fragmentDir: MOBILE_FRAGMENT_DIR,
+  versionFiles: MOBILE_VERSION_FILES,
+  lockWorkspace: "apps/mobile",
+  next: "write the store notes, commit, then run the OTA publish",
+};
+
 const VERSION_FIELD = /("version"\s*:\s*")([^"]*)(")/;
 
 const args = process.argv.slice(2);
@@ -31,7 +50,8 @@ const increment = args.find((arg) => !arg.startsWith("--"));
 if (!isOneOf(["major", "minor", "patch"] as const, increment)) {
   throw new Error("Usage: bun scripts/prepare-release.ts <major|minor|patch>");
 }
-const target = DESKTOP;
+const storeReview = args.includes("--mobile");
+const target = storeReview ? MOBILE : DESKTOP;
 
 const versionSources = await Promise.all(target.versionFiles.map((path) => readFile(path, "utf8")));
 const versions = versionSources.map((source, index) => fileVersion(source, target.versionFiles[index] ?? ""));
@@ -41,7 +61,9 @@ if (versions.some((version) => version !== currentVersion)) {
 }
 const changelog = await readFile(target.changelog, "utf8");
 const nextVersion = bumpVersion(currentVersion, increment);
-const releaseHeading = `## [${nextVersion}] - ${new Date().toISOString().slice(0, 10)}`;
+const releaseHeading = storeReview
+  ? `## [${nextVersion}] - ${IN_REVIEW}`
+  : `## [${nextVersion}] - ${new Date().toISOString().slice(0, 10)}`;
 if (changelog.includes(`## [${nextVersion}]`)) {
   throw new Error(`${target.changelog} already contains ${nextVersion}`);
 }
@@ -65,7 +87,7 @@ const nextChangelog = [
   ...lines.slice(unreleasedEnd),
 ].join("\n");
 
-const problems = releaseNotesProblems(nextChangelog, nextVersion, { storeReview: false });
+const problems = releaseNotesProblems(nextChangelog, nextVersion, { storeReview });
 if (problems.length > 0) {
   throw new Error(
     [
@@ -94,8 +116,22 @@ await Promise.all(fragments.map((path) => rm(path)));
 
 logger.info(`Prepared ${target.name} v${nextVersion} from ${fragments.length} fragments. Review, then ${target.next}.`);
 
+function nestedVersion(source: string): string | undefined {
+  const parsed = JSON.parse(source);
+  if (!isDynamicRecord(parsed)) return undefined;
+  const expo = parsed.expo;
+  return isDynamicRecord(expo) && isString(expo.version) ? expo.version : undefined;
+}
+
 function fileVersion(source: string, path: string): string {
-  const version = VERSION_FIELD.exec(source)?.[2];
+  const version = nestedVersion(source) ?? VERSION_FIELD.exec(source)?.[2];
+  if (path.endsWith("app.json")) {
+    const expected = nestedVersion(source);
+    if (version === undefined || !isString(expected) || version !== expected) {
+      throw new Error(`${path} has no valid version.`);
+    }
+    return version;
+  }
   const parsed = JSON.parse(source);
   const expected = isDynamicRecord(parsed) ? parsed.version : undefined;
   if (version === undefined || !isString(expected) || version !== expected) {
@@ -105,9 +141,11 @@ function fileVersion(source: string, path: string): string {
 }
 
 function withVersion(source: string, path: string, version: string): string {
-  const next = source.replace(VERSION_FIELD, `$1${version}$3`);
-  if (fileVersion(next, path) !== version) throw new Error(`Could not set the version in ${path}.`);
-  return next;
+  const nested = path.endsWith("app.json")
+    ? source.replace(/("expo"\s*:\s*\{[\s\S]*?"version"\s*:\s*")([^"]*)(")/u, `$1${version}$3`)
+    : source.replace(VERSION_FIELD, `$1${version}$3`);
+  if (fileVersion(nested, path) !== version) throw new Error(`Could not set the version in ${path}.`);
+  return nested;
 }
 
 function withLockVersion(lock: string, workspace: string, version: string): string {

@@ -1,11 +1,19 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FRAGMENT_DIR, fragmentProblems, releaseNotesProblems, unreleasedItems } from "./release-notes";
+import {
+  FRAGMENT_DIR,
+  fragmentProblems,
+  otaSectionProblems,
+  releaseNotesProblems,
+  unreleasedItems,
+} from "./release-notes";
 
 const staged = process.argv.includes("--staged");
-const versionFile = "package.json";
-const changelogFile = "CHANGELOG.md";
+const ota = process.argv.includes("--ota");
+const versionFile = ota ? "apps/mobile/package.json" : "package.json";
+const appJsonFile = "apps/mobile/app.json";
+const changelogFile = ota ? "apps/mobile/CHANGELOG.md" : "CHANGELOG.md";
 const product = "Meshpool Bot";
 
 const show = (object: string): string | undefined => {
@@ -45,18 +53,33 @@ function version(json: string | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-const nextVersion = version(staged ? show(`:${versionFile}`) : readFileSync(versionFile, "utf8"));
+function appJsonVersion(json: string | undefined): string | undefined {
+  if (json === undefined) return undefined;
+  const parsed = JSON.parse(json);
+  const value = parsed?.expo?.version;
+  return typeof value === "string" ? value : undefined;
+}
+
+const nextVersion = ota
+  ? (appJsonVersion(staged ? show(`:${appJsonFile}`) : readFileSync(appJsonFile, "utf8")) ??
+    version(staged ? show(`:${versionFile}`) : readFileSync(versionFile, "utf8")))
+  : version(staged ? show(`:${versionFile}`) : readFileSync(versionFile, "utf8"));
 if (nextVersion === undefined) {
   process.stderr.write(`${versionFile} has no version.\n`);
   process.exit(1);
 }
-if (staged && version(show(`HEAD:${versionFile}`)) === nextVersion) process.exit(0);
+if (
+  staged &&
+  version(show(`HEAD:${versionFile}`)) === nextVersion &&
+  (show(`HEAD:${changelogFile}`) ?? "") === (show(`:${changelogFile}`) ?? "")
+)
+  process.exit(0);
 
-const problems = releaseNotesProblems(
-  (staged ? show(`:${changelogFile}`) : readFileSync(changelogFile, "utf8")) ?? "",
-  nextVersion,
-  { storeReview: false },
-);
+const changelogText = (staged ? show(`:${changelogFile}`) : readFileSync(changelogFile, "utf8")) ?? "";
+const problems = [
+  ...releaseNotesProblems(changelogText, nextVersion, { storeReview: ota }),
+  ...(ota ? otaSectionProblems(changelogText) : []),
+];
 if (problems.length > 0) {
   process.stderr.write(
     [

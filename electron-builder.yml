@@ -2,7 +2,7 @@ appId: app.openbot.desktop
 productName: MeshpoolBot
 copyright: Copyright © 2026 Meshpool
 protocols:
-  - name: MeshpoolBot invitations
+  - name: Meshpool Bot invitations
     schemes:
       - openbot
 asar: true
@@ -116,16 +116,16 @@ mac:
     CFBundleDisplayName: Meshpool Bot
     CFBundleIconName: Icon
     ElectronTeamID: ZTRDTUL87R
-    NSMicrophoneUsageDescription: MeshpoolBot uses the microphone to transcribe voice prompts locally on this Mac.
-    NSLocationUsageDescription: MeshpoolBot shares the location of this Mac with a page in the MeshpoolBot browser only when you allow it.
-    NSLocationWhenInUseUsageDescription: MeshpoolBot shares the location of this Mac with a page in the MeshpoolBot browser only when you allow it.
-    NSScreenCaptureUsageDescription: MeshpoolBot captures the screen so an agent can see the app windows you ask it to control.
-    NSAppleEventsUsageDescription: MeshpoolBot sends Automation events so an agent can control the apps you ask it to control.
-    NSCalendarsFullAccessUsageDescription: MeshpoolBot lets the commands that an agent runs read and change your calendar events.
-    NSCalendarsWriteOnlyAccessUsageDescription: MeshpoolBot lets the commands that an agent runs add events to your calendars.
-    NSCalendarsUsageDescription: MeshpoolBot lets the commands that an agent runs use your calendars.
-    NSRemindersFullAccessUsageDescription: MeshpoolBot lets the commands that an agent runs read and change your reminders.
-    NSRemindersUsageDescription: MeshpoolBot lets the commands that an agent runs use your reminders.
+    NSMicrophoneUsageDescription: Meshpool Bot uses the microphone to transcribe voice prompts locally on this Mac.
+    NSLocationUsageDescription: Meshpool Bot shares the location of this Mac with a page in the Meshpool Bot browser only when you allow it.
+    NSLocationWhenInUseUsageDescription: Meshpool Bot shares the location of this Mac with a page in the Meshpool Bot browser only when you allow it.
+    NSScreenCaptureUsageDescription: Meshpool Bot captures the screen so an agent can see the app windows you ask it to control.
+    NSAppleEventsUsageDescription: Meshpool Bot sends Automation events so an agent can control the apps you ask it to control.
+    NSCalendarsFullAccessUsageDescription: Meshpool Bot lets the commands that an agent runs read and change your calendar events.
+    NSCalendarsWriteOnlyAccessUsageDescription: Meshpool Bot lets the commands that an agent runs add events to your calendars.
+    NSCalendarsUsageDescription: Meshpool Bot lets the commands that an agent runs use your calendars.
+    NSRemindersFullAccessUsageDescription: Meshpool Bot lets the commands that an agent runs read and change your reminders.
+    NSRemindersUsageDescription: Meshpool Bot lets the commands that an agent runs use your reminders.
     NSUserActivityTypes:
       - NSUserActivityTypeBrowsingWeb
   target:

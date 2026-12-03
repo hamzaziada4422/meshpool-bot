@@ -3,8 +3,8 @@
     "catalog.descriptions": 45887,
     "catalog.schemas": 82859,
     "guidance": 27305,
-    "instructions.claude": 18240,
-    "instructions.codex": 18450,
+    "instructions.claude": 17271,
+    "instructions.codex": 17481,
     "list-models.fixture": 2430,
     "visible-tools": 20098
   }
