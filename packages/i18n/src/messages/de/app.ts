@@ -48,7 +48,7 @@ export const messages = {
   "app.standingApproval.title": "{name} immer erlauben?",
   "app.standingApproval.titleUnnamed": "Diesem Agenten immer erlauben?",
   "app.rail.label": "Seiten",
-  "app.rail.website": "Meshpool Bot-Website",
+  "app.rail.website": "MeshpoolBot-Website",
   "app.rail.agents": "Agenten",
   "app.rail.schedule": "Zeitplan",
   "app.rail.tasks": "Threads",

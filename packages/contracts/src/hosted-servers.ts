@@ -110,7 +110,7 @@ const HOSTED_SERVER_CONTACT_BODY = [
 export const HOSTED_SERVER_CONTACT_URL = `mailto:hello@openbot.run?subject=${encodeURIComponent(
   HOSTED_SERVER_CONTACT_SUBJECT,
 )}&body=${encodeURIComponent(HOSTED_SERVER_CONTACT_BODY)}`;
-export const HOSTING_DEVELOPER_KEY_HEADER = "Meshpool Bot-Hosting-Developer-Key";
+export const HOSTING_DEVELOPER_KEY_HEADER = "MeshpoolBot-Hosting-Developer-Key";
 
 export interface HostedServerSummary {
   deletionScheduledAt?: number | null;

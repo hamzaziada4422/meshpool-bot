@@ -45,9 +45,9 @@ export const APP_LOGO_COLOR_HEX = {
 } as const satisfies Record<AppLogoColor, `#${string}`>;
 
 /** The released eye color, `--openbot-logo-eye`. */
-export const DEFAULT_APP_LOGO_EYE_HEX = "#040007";
+export const DEFAULT_APP_LOGO_EYE_HEX = "#ffffff";
 
-/** The eye color of each choice. Every choice has a light body, so each one keeps the released eyes. */
+/** The mark color of each choice. The mesh mark is light on every tile. */
 export const APP_LOGO_EYE_HEX = {
   mesh: DEFAULT_APP_LOGO_EYE_HEX,
   lavender: DEFAULT_APP_LOGO_EYE_HEX,

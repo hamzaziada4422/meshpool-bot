@@ -18,17 +18,17 @@ function releaseTarget(platform: NodeJS.Platform, arch: string): ReleaseTarget |
   if (platform === "linux")
     return {
       feed: arch === "arm64" ? "latest-linux-arm64.yml" : "latest-linux.yml",
-      asset: (version) => `Meshpool Bot-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
+      asset: (version) => `MeshpoolBot-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
     };
   if (platform === "darwin")
     return {
       feed: "latest-mac.yml",
-      asset: (version) => `Meshpool Bot-${version}-${arch}.zip`,
+      asset: (version) => `MeshpoolBot-${version}-${arch}.zip`,
     };
   if (platform === "win32" && arch === "x64")
     return {
       feed: "latest.yml",
-      asset: (version) => `Meshpool Bot-${version}-x64.exe`,
+      asset: (version) => `MeshpoolBot-${version}-x64.exe`,
     };
   return null;
 }

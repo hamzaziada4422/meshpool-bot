@@ -546,7 +546,7 @@ export const messages = {
   "settings.profile.sessions.disconnectConfirm.title": "Diese Sitzung trennen?",
   "settings.profile.sessions.disconnectConfirm.description":
     "Dieses Gerät wird von deinem Konto abgemeldet. Es muss sich erneut anmelden, um sich zu verbinden.",
-  "settings.updates.title": "Meshpool Bot-Updates",
+  "settings.updates.title": "MeshpoolBot-Updates",
   "settings.updates.track.title": "Update-Kanal",
   "settings.updates.track.description": "Der stabile Kanal erhält getestete Meshpool Bot-Versionen.",
   "settings.updates.track.stable": "Stabil",

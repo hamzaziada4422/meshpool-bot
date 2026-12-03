@@ -5685,8 +5685,8 @@ const deliverRemoteAuthEvents = Effect.fn("RemoteControlPlane.deliverAuthEvents"
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Meshpool Bot-Timestamp": timestamp,
-            "Meshpool Bot-Signature": signature,
+            "MeshpoolBot-Timestamp": timestamp,
+            "MeshpoolBot-Signature": signature,
           },
           body: payload,
           signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]),

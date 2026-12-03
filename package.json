@@ -3,6 +3,7 @@
   "productName": "MeshpoolBot",
   "desktopName": "openbot.desktop",
   "version": "0.81.4",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Norbert Bodziony",

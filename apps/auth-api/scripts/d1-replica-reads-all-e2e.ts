@@ -549,8 +549,8 @@ async function measure() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Meshpool Bot-Timestamp": timestamp,
-        "Meshpool Bot-Signature": signature,
+        "MeshpoolBot-Timestamp": timestamp,
+        "MeshpoolBot-Signature": signature,
       },
       body: text,
     });

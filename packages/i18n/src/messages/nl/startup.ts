@@ -24,7 +24,7 @@ export const messages = {
   "startup.newerDataLoopBody":
     "Een nieuwere versie va Meshpool Bot heeft je gegevens opgeslagen, en deze versie ({version}) kan ze niet openen. Meshpool Bot {loopVersion} stopte meerdere keren achter elkaar voordat het opende, dus het wordt niet opnieuw geïnstalleerd.\n\nInstalleer een versie nieuwer dan {loopVersion} zodra er een beschikbaar is. Open de gids voor hulp.\n\nJe lokale gegevens zijn niet gereset of overschreven.",
   "startup.newerDataReleases": "Versies tonen",
-  "startup.recoveryWindowTitle": "Meshpool Bot-herstel",
+  "startup.recoveryWindowTitle": "MeshpoolBot-herstel",
   "startup.recoveryTitle": "Meshpool Bot is niet geopend",
   "startup.recoveryBody": {
     one: "Meshpool Bot {version} stopte voordat het openging, {count} keer achter elkaar. Je lokale gegevens zijn niet gewist of overschreven.",

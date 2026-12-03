@@ -31,7 +31,7 @@ const AUTH_WEBHOOK_SECRET = randomBytes(32).toString("base64url");
 const SESSION_SECRET = randomBytes(32).toString("base64url");
 const HANDOFF_TOKEN = randomBytes(32).toString("base64url");
 const TURN_SECRET = randomBytes(32).toString("base64url");
-const HANDOFF_TOKEN_HEADER = "Meshpool Bot-Handoff-Token";
+const HANDOFF_TOKEN_HEADER = "MeshpoolBot-Handoff-Token";
 const HANDOFF_CLOSE_CODE = 1012;
 const POLICY_VIOLATION_CLOSE_CODE = 1008;
 const WAIT_MS = 20_000;
@@ -284,8 +284,8 @@ async function postAuthEvent(event: RemoteAuthEvent) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Meshpool Bot-Timestamp": timestamp,
-      "Meshpool Bot-Signature": createHmac("sha256", AUTH_WEBHOOK_SECRET)
+      "MeshpoolBot-Timestamp": timestamp,
+      "MeshpoolBot-Signature": createHmac("sha256", AUTH_WEBHOOK_SECRET)
         .update(`${timestamp}.${body}`)
         .digest("base64url"),
     },

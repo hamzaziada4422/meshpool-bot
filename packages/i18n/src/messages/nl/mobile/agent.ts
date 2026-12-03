@@ -410,7 +410,7 @@ export const messages = {
   "mobile.agent.planCard.label": "Plan tonen vóór lange taken",
   "mobile.agent.planCard.footer":
     "Vóór een lange taak toont de agent zijn plan. Hij begint na 10 s, of als je op Starten drukt.",
-  "mobile.agent.builtinMemory.label": "Meshpool Bot-geheugen",
+  "mobile.agent.builtinMemory.label": "MeshpoolBot-geheugen",
   "mobile.agent.builtinMemory.footer":
     "De agent bewaart en leest zijn eigen herinneringen. Zet dit uit om alleen een geheugen-app zoals Mem0 te gebruiken. Bewaarde herinneringen blijven.",
   "mobile.agent.workspace.title": "Werkruimtemap",

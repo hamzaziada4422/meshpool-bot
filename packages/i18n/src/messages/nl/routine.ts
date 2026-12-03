@@ -9,7 +9,7 @@ export const messages = {
   "routine.kind.monthly": "Maandelijks",
   "routine.kind.yearly": "Jaarlijks",
   "routine.kind.custom": "Aangepast",
-  "routine.feed.calendarName": "Meshpool Bot-routines",
+  "routine.feed.calendarName": "MeshpoolBot-routines",
   "routine.feed.eventAgent": "Agent: {name}",
   "routine.feed.eventChannel": "Kanaal: {name}",
   "routine.feed.eventTimezone": "Tijdzone: {timezone}",

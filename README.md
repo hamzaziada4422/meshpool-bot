@@ -16,7 +16,7 @@ Meshpool Bot is ready for production use. A new release ships almost every day.
 > Agents run with `danger-full-access` and `approvalPolicy: never`. They can read and modify files,
 > run commands, use the network, and control the embedded browser without per-action confirmations
 > after the explicit first-launch consent.
-> Run only agents and tasks you trust, keep backups, and review [Security](#security) before use.
+> Run only agents and tasks you trust, keep backups, and review [Local data and network boundaries](#local-data-and-network-boundaries) before use.
 
 ## What works
 

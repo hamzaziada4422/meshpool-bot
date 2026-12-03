@@ -113,6 +113,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.inherit.plist
   darkModeSupport: true
   extendInfo:
+    CFBundleDisplayName: Meshpool Bot
     CFBundleIconName: Icon
     ElectronTeamID: ZTRDTUL87R
     NSMicrophoneUsageDescription: MeshpoolBot uses the microphone to transcribe voice prompts locally on this Mac.
@@ -146,6 +147,10 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  shortcutName: Meshpool Bot
+  uninstallDisplayName: Meshpool Bot
+  installerIcon: build/icon-production.ico
+  uninstallerIcon: build/icon-production.ico
 linux:
   category: Development
   icon: build/icon-production.png
@@ -171,7 +176,7 @@ linux:
         - x64
         - arm64
 dmg:
-  title: ${productName} ${version}
+  title: Meshpool Bot ${version}
   background: build/dmg-background.png
   iconSize: 128
   iconTextSize: 14

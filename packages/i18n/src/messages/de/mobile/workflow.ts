@@ -101,7 +101,7 @@ export const messages = {
   "mobile.workflow.webhook.secretFailed": "Das Geheimnis konnte nicht erstellt werden",
   "mobile.workflow.output.notify": "Benachrichtigung",
   "mobile.workflow.output.channel": "Nachrichtenort",
-  "mobile.workflow.output.chatChannel": "Meshpool Bot-Kanal",
+  "mobile.workflow.output.chatChannel": "MeshpoolBot-Kanal",
   "mobile.workflow.output.file": "Datei",
   "mobile.workflow.status.running": "Läuft",
   "mobile.workflow.status.waiting": "In Warteschlange",

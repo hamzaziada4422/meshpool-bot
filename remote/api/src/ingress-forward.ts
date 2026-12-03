@@ -9,12 +9,12 @@ import { Effect, Option } from "effect";
 import type { IngressHome } from "./ingress-queue";
 import { sameSecret } from "./same-secret";
 
-const INGRESS_FORWARD_TIME_HEADER = "Meshpool Bot-Signal-Forward-Time";
-const INGRESS_FORWARD_ADDRESS_HEADER = "Meshpool Bot-Signal-Forward-Address";
-const INGRESS_FORWARD_SIGNATURE_HEADER = "Meshpool Bot-Signal-Forward-Signature";
-const INGRESS_FORWARD_HOME_HEADER = "Meshpool Bot-Signal-Forward-Home";
+const INGRESS_FORWARD_TIME_HEADER = "MeshpoolBot-Signal-Forward-Time";
+const INGRESS_FORWARD_ADDRESS_HEADER = "MeshpoolBot-Signal-Forward-Address";
+const INGRESS_FORWARD_SIGNATURE_HEADER = "MeshpoolBot-Signal-Forward-Signature";
+const INGRESS_FORWARD_HOME_HEADER = "MeshpoolBot-Signal-Forward-Home";
 const ENTRY_HOME = "@entry";
-const INGRESS_FORWARD_REFUSED_HEADER = "Meshpool Bot-Signal-Forward";
+const INGRESS_FORWARD_REFUSED_HEADER = "MeshpoolBot-Signal-Forward";
 const INGRESS_FORWARD_REFUSED = "refused";
 
 const KEY_DOMAIN = "openbot-signal-ingress-forward-key-v1";

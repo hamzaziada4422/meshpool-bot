@@ -18,7 +18,7 @@ export const messages = {
     "Verwende diesen Computer oder verbinde dich mit einem Meshpool Bot-Host, der an einem anderen Ort läuft.",
   "onboarding.setup.back": "Zur Verbindungsauswahl zurück",
   "onboarding.setup.signOut": "Abmelden",
-  "onboarding.setup.eyebrow": "Meshpool Bot-Einrichtung",
+  "onboarding.setup.eyebrow": "MeshpoolBot-Einrichtung",
   "onboarding.setup.connectionType": "Verbindungstyp",
   "onboarding.setup.localIcon": "Lokaler Computer",
   "onboarding.setup.localRoute": "Diesen Computer verwenden",

@@ -2,7 +2,10 @@
   "fill-specializations": [
     {
       "value": {
-        "linear-gradient": ["display-p3:0.86726,0.73451,1.00000,1.00000", "display-p3:0.66522,0.56340,0.76704,1.00000"],
+        "linear-gradient": [
+          "display-p3:0.04314,0.20392,0.84706,1.00000",
+          "display-p3:0.36078,0.69804,0.96863,1.00000"
+        ],
         "orientation": {
           "start": {
             "x": 0.5,
@@ -18,7 +21,10 @@
     {
       "appearance": "dark",
       "value": {
-        "linear-gradient": ["display-p3:0.11699,0.11737,0.11850,1.00000", "display-p3:0.07498,0.07395,0.07647,1.00000"],
+        "linear-gradient": [
+          "display-p3:0.04314,0.20392,0.84706,1.00000",
+          "display-p3:0.22353,0.49412,0.76078,1.00000"
+        ],
         "orientation": {
           "start": {
             "x": 0.5,
@@ -62,12 +68,15 @@
             }
           ],
           "hidden": false,
-          "image-name": "eyes.png",
-          "name": "eyes",
+          "image-name": "mesh.png",
+          "name": "mesh",
           "opacity": 1,
           "position": {
-            "scale": 0.21,
-            "translation-in-points": [0, 0]
+            "scale": 0.58,
+            "translation-in-points": [
+              0,
+              0
+            ]
           }
         }
       ],

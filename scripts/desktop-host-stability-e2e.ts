@@ -205,8 +205,8 @@ try {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Meshpool Bot-Protocol-Version": "10",
-          "Meshpool Bot-App-Version": "1.0.0",
+          "MeshpoolBot-Protocol-Version": "10",
+          "MeshpoolBot-App-Version": "1.0.0",
           ...headers,
         },
         body: JSON.stringify(body),

@@ -32,10 +32,10 @@ import type { SignalService, SignalSibling, SignalSocketCounts, SignalTokens } f
 import type { TrustedResumeTokenEntry } from "./state-snapshot";
 import { type RemoteTokenService, RemoteTokenUnavailableError } from "./tokens";
 
-const HANDOFF_TOKEN_HEADER = "Meshpool Bot-Handoff-Token";
-const FORWARDED_HEADER = "Meshpool Bot-Handoff-Forwarded";
-const ADDRESS_HEADER = "Meshpool Bot-Handoff-Address";
-const TARGET_HEADER = "Meshpool Bot-Handoff-Target";
+const HANDOFF_TOKEN_HEADER = "MeshpoolBot-Handoff-Token";
+const FORWARDED_HEADER = "MeshpoolBot-Handoff-Forwarded";
+const ADDRESS_HEADER = "MeshpoolBot-Handoff-Address";
+const TARGET_HEADER = "MeshpoolBot-Handoff-Target";
 const LOOPBACK_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const CLAIM_TIMEOUT_MILLISECONDS = 2_000;
 const FORWARD_TIMEOUT_MILLISECONDS = 15_000;

@@ -143,8 +143,8 @@ class ControlPlane extends Context.Service<
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
-                "Meshpool Bot-Timestamp": timestamp,
-                "Meshpool Bot-Signature": signServiceRequest(body, timestamp, config.authWebhookSecret),
+                "MeshpoolBot-Timestamp": timestamp,
+                "MeshpoolBot-Signature": signServiceRequest(body, timestamp, config.authWebhookSecret),
               },
               body,
               signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMilliseconds)]),

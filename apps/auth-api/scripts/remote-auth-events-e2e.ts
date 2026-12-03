@@ -71,8 +71,8 @@ function fakeSignal(now: number, answer: (body: string) => number = () => 204) {
       verifyRemoteServiceSignature(
         SECRET,
         body,
-        headers.get("Meshpool Bot-Timestamp") ?? "",
-        headers.get("Meshpool Bot-Signature") ?? "",
+        headers.get("MeshpoolBot-Timestamp") ?? "",
+        headers.get("MeshpoolBot-Signature") ?? "",
         now,
       ),
     );
@@ -354,8 +354,8 @@ async function eachSignalGetsEachEventAndOnlyTheFailedOneRetries() {
       verifyRemoteServiceSignature(
         SECRET,
         body,
-        headers.get("Meshpool Bot-Timestamp") ?? "",
-        headers.get("Meshpool Bot-Signature") ?? "",
+        headers.get("MeshpoolBot-Timestamp") ?? "",
+        headers.get("MeshpoolBot-Signature") ?? "",
         state.sentAt,
       ),
     );

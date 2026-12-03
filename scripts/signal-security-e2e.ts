@@ -643,8 +643,8 @@ const postAuthEvent = (body: string, timestamp: string, signature: string) =>
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Meshpool Bot-Timestamp": timestamp,
-      "Meshpool Bot-Signature": signature,
+      "MeshpoolBot-Timestamp": timestamp,
+      "MeshpoolBot-Signature": signature,
     },
     body,
   });
@@ -1514,8 +1514,8 @@ try {
       withDeadline(fetch(`${base}${path}`, { method: "POST", headers, body: endless() }), path);
     const event = await post("/internal/auth-events", {
       "Content-Type": "application/json",
-      "Meshpool Bot-Timestamp": nowSeconds(),
-      "Meshpool Bot-Signature": "v1=bad",
+      "MeshpoolBot-Timestamp": nowSeconds(),
+      "MeshpoolBot-Signature": "v1=bad",
     });
     const slack = await post(SLACK_EVENTS_PATH, {
       "Content-Type": "application/json",

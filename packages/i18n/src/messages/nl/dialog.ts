@@ -21,9 +21,9 @@ export const messages = {
   "dialog.saveExportSkill": "Exportvaardigheid opslaan",
   "dialog.saveTransfer": "Overdrachtsbestand opslaan",
   "dialog.chooseTransfer": "Kies een overdrachtsbestand",
-  "dialog.filter.transfer": "Meshpool Bot-overdrachtsbestanden",
+  "dialog.filter.transfer": "MeshpoolBot-overdrachtsbestanden",
   "dialog.saveWorkflow": "Workflowbestand opslaan",
-  "dialog.filter.workflow": "Meshpool Bot-workflowbestanden",
+  "dialog.filter.workflow": "MeshpoolBot-workflowbestanden",
   "dialog.chooseExternalLinkApp": "Kies een browser",
   "dialog.filter.applications": "Apps",
 } as const satisfies PartialTranslation<typeof source>;

@@ -149,7 +149,7 @@ export const messages = {
   "server.upsell.modal.description":
     "{name} draait alleen zolang je computer aan staat. Een Meshpool Bot-server houdt hem 24/7 draaiende.",
   "server.upsell.modal.computer": "Je computer",
-  "server.upsell.modal.server": "Meshpool Bot-server",
+  "server.upsell.modal.server": "MeshpoolBot-server",
   "server.upsell.modal.running": "Actief",
   "server.upsell.modal.stopped": "Gestopt",
   "server.upsell.notice.title.local": {

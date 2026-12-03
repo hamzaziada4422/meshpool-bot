@@ -669,8 +669,8 @@ export function verifyRemoteServiceRequest(request: Request, body: string) {
   return verifyRemoteServiceSignature(
     secret,
     body,
-    request.headers.get("Meshpool Bot-Timestamp") ?? "",
-    request.headers.get("Meshpool Bot-Signature") ?? "",
+    request.headers.get("MeshpoolBot-Timestamp") ?? "",
+    request.headers.get("MeshpoolBot-Signature") ?? "",
   );
 }
 

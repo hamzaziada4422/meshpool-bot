@@ -20,7 +20,7 @@ export const messages = {
   "dialog.chooseTransfer": "Übertragungsdatei wählen",
   "dialog.filter.transfer": "Meshpool Bot-Übertragungsdateien",
   "dialog.saveWorkflow": "Workflow-Datei speichern",
-  "dialog.filter.workflow": "Meshpool Bot-Workflow-Dateien",
+  "dialog.filter.workflow": "MeshpoolBot-Workflow-Dateien",
   "dialog.chooseExternalLinkApp": "Browser auswählen",
   "dialog.filter.applications": "Programme",
 } as const satisfies PartialTranslation<typeof source>;
